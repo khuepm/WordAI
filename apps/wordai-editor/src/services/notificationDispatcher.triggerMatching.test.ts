@@ -9,7 +9,7 @@
  * - onEvent trigger matching (Requirement 4.5)
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import type { NotificationEvent, NotificationPolicy } from '../types/notification';
 import { evaluateThreshold } from './notificationDispatcher';
 

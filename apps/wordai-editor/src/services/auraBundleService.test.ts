@@ -4,7 +4,7 @@
  * Tests load/save operations with mocked I/O layer.
  */
 
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { auraBundleService, setIO, resetIO, type AuraBundleIO } from './auraBundleService';
 import type { AuraBundle } from '../components/prism/types';
 

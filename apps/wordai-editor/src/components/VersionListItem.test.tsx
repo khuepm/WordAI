@@ -96,7 +96,7 @@ describe('VersionListItem renders version metadata (Req 5.3)', () => {
 describe('Action buttons visibility on hover (Req 5.4)', () => {
   it('action buttons are hidden by default (opacity 0)', () => {
     const version = createVersion();
-    const { container } = render(
+    render(
       <VersionListItem
         version={version}
         onOpen={vi.fn()}
@@ -112,7 +112,7 @@ describe('Action buttons visibility on hover (Req 5.4)', () => {
 
   it('action buttons become visible on hover (opacity 1)', () => {
     const version = createVersion();
-    const { container } = render(
+    render(
       <VersionListItem
         version={version}
         onOpen={vi.fn()}

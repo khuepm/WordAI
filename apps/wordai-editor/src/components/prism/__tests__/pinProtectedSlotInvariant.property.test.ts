@@ -11,7 +11,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import fc from 'fast-check';
 import { usePrismState } from '../usePrismState';
-import type { PrismSlotIndex, PrismVariant, AuraSphereSuggestion } from '../types';
+import type { PrismSlotIndex, AuraSphereSuggestion } from '../types';
 
 // Mock auraBundleService to avoid Tauri I/O in tests
 vi.mock('../../../services/auraBundleService', () => ({

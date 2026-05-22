@@ -5,7 +5,7 @@
  * priority ordering, log ring buffer, and channel subscriptions.
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import type { NotificationEvent, NotificationPolicy } from '../types/notification';
 import { resolveTemplate } from './notificationDispatcher';
 
@@ -16,7 +16,8 @@ vi.mock('./notificationRegistry', () => ({
   },
 }));
 
-import { notificationRegistry } from './notificationRegistry';
+// Import triggers the mock setup
+import './notificationRegistry';
 
 // We need to re-import the dispatcher fresh for each test to reset state
 // Since it's a singleton, we'll use a factory approach
@@ -590,7 +591,7 @@ describe('NotificationDispatcher', () => {
     });
 
     it('should remove window event listeners', async () => {
-      const { dispatcher, registry } = await createFreshDispatcher();
+      const { dispatcher } = await createFreshDispatcher();
       const removeEventListenerSpy = vi.spyOn(window, 'removeEventListener');
 
       dispatcher.initWindowListeners();
