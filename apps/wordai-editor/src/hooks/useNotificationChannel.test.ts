@@ -8,7 +8,7 @@ import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { useNotificationChannel, useTopNotification } from './useNotificationChannel';
 import { notificationDispatcher } from '../services/notificationDispatcher';
 import { notificationChannelRegistry } from '../services/notificationChannels';
-import type { ActiveNotification } from '../types/notification';
+import type { ActiveNotification, NotificationChannel } from '../types/notification';
 
 // Mock the dispatcher and channel registry
 vi.mock('../services/notificationDispatcher', () => ({
@@ -50,7 +50,7 @@ describe('useNotificationChannel', () => {
 
   beforeEach(() => {
     unsubscribe = vi.fn();
-    mockSubscribeChannel.mockReturnValue(unsubscribe);
+    mockSubscribeChannel.mockReturnValue(unsubscribe as unknown as () => void);
     mockGetChannelNotifications.mockReturnValue([]);
     mockGetHandler.mockReturnValue({
       channel: 'statusBar',
@@ -114,7 +114,7 @@ describe('useNotificationChannel', () => {
     let capturedListener: (() => void) | null = null;
     mockSubscribeChannel.mockImplementation((_channel, listener) => {
       capturedListener = listener;
-      return unsubscribe;
+      return vi.fn() as unknown as () => void;
     });
 
     mockGetChannelNotifications.mockReturnValue([]);
@@ -134,13 +134,13 @@ describe('useNotificationChannel', () => {
 
   it('uses correct channel when channel prop changes', () => {
     const { rerender } = renderHook(
-      ({ channel }) => useNotificationChannel(channel),
-      { initialProps: { channel: 'statusBar' as const } }
+      ({ channel }: { channel: NotificationChannel }) => useNotificationChannel(channel),
+      { initialProps: { channel: 'statusBar' as NotificationChannel } }
     );
 
     expect(mockSubscribeChannel).toHaveBeenCalledWith('statusBar', expect.any(Function));
 
-    rerender({ channel: 'toast' as const });
+    rerender({ channel: 'toast' as NotificationChannel });
 
     expect(mockSubscribeChannel).toHaveBeenCalledWith('toast', expect.any(Function));
   });
@@ -151,7 +151,7 @@ describe('useTopNotification', () => {
 
   beforeEach(() => {
     unsubscribe = vi.fn();
-    mockSubscribeChannel.mockReturnValue(unsubscribe);
+    mockSubscribeChannel.mockReturnValue(unsubscribe as unknown as () => void);
     mockGetChannelNotifications.mockReturnValue([]);
     mockGetHandler.mockReturnValue({
       channel: 'statusBar',
@@ -203,7 +203,7 @@ describe('useTopNotification', () => {
     let capturedListener: (() => void) | null = null;
     mockSubscribeChannel.mockImplementation((_channel, listener) => {
       capturedListener = listener;
-      return unsubscribe;
+      return vi.fn() as unknown as () => void;
     });
 
     mockGetChannelNotifications.mockReturnValue([]);

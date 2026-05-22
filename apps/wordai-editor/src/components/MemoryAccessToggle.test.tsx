@@ -11,7 +11,7 @@ function renderToggle(overrides: {
   enabled?: boolean;
   isUpdating?: boolean;
   error?: string | null;
-  onChange?: ReturnType<typeof vi.fn>;
+  onChange?: (enabled: boolean) => void;
 } = {}) {
   const props = {
     enabled: overrides.enabled ?? true,

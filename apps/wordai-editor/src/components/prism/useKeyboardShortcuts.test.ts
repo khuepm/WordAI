@@ -6,7 +6,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { useKeyboardShortcuts } from './useKeyboardShortcuts';
-import type { PrismState, PrismVariant, PrismSlotIndex } from './types';
+import type { PrismState, PrismVariant } from './types';
+import type { PrismSlotIndex } from './types';
 
 function createVariant(overrides: Partial<PrismVariant> = {}): PrismVariant {
   return {
@@ -43,12 +44,12 @@ function fireKeydown(key: string, metaKey = true) {
 }
 
 describe('useKeyboardShortcuts', () => {
-  let setFocus: ReturnType<typeof vi.fn>;
-  let addVariant: ReturnType<typeof vi.fn>;
+  let setFocus: ReturnType<typeof vi.fn<(slotIndex: PrismSlotIndex) => void>>;
+  let addVariant: ReturnType<typeof vi.fn<() => void>>;
 
   beforeEach(() => {
-    setFocus = vi.fn();
-    addVariant = vi.fn();
+    setFocus = vi.fn<(slotIndex: PrismSlotIndex) => void>();
+    addVariant = vi.fn<() => void>();
   });
 
   afterEach(() => {

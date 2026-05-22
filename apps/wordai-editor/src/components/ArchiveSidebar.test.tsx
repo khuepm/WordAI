@@ -10,8 +10,8 @@ import type { ArchiveCategory } from '../types/archive';
 
 function renderSidebar(overrides: {
   activeCategory?: ArchiveCategory;
-  onCategoryChange?: ReturnType<typeof vi.fn>;
-  onNewEntry?: ReturnType<typeof vi.fn>;
+  onCategoryChange?: (category: ArchiveCategory) => void;
+  onNewEntry?: () => void;
 } = {}) {
   const props = {
     activeCategory: overrides.activeCategory ?? 'drafts',

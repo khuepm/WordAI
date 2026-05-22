@@ -78,12 +78,12 @@ function createMockScrollElement(
 
 describe('Integration: Keyboard shortcuts + focus switching (Req 11.1)', () => {
   let state: PrismState;
-  let setFocus: ReturnType<typeof vi.fn>;
-  let addVariant: ReturnType<typeof vi.fn>;
+  let setFocus: ReturnType<typeof vi.fn<(slotIndex: PrismSlotIndex) => void>>;
+  let addVariant: ReturnType<typeof vi.fn<() => void>>;
 
   beforeEach(() => {
-    setFocus = vi.fn();
-    addVariant = vi.fn();
+    setFocus = vi.fn<(slotIndex: PrismSlotIndex) => void>();
+    addVariant = vi.fn<() => void>();
   });
 
   afterEach(() => {

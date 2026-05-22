@@ -10,6 +10,7 @@ import userEvent from '@testing-library/user-event';
 import { LibraryView } from './LibraryView';
 import type { AuraIntentDocument, AuraIntentSummary } from '../types/auraDocument';
 import type { ImportOptions, ImportFlowResult } from '../services/exportService';
+import type { Document } from '../types/document';
 
 // ─── Mocks ────────────────────────────────────────────────────────────────────
 
@@ -65,8 +66,8 @@ function arbitraryAuraIntentDocument(): fc.Arbitrary<AuraIntentDocument> {
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function renderLibraryView(props: {
-  onOpenDocument?: ReturnType<typeof vi.fn>;
-  onTabChange?: ReturnType<typeof vi.fn>;
+  onOpenDocument?: (doc: Document) => void;
+  onTabChange?: (tab: 'editor' | 'library' | 'archive') => void;
   currentDocumentId?: string | null;
 }) {
   const onOpenDocument = props.onOpenDocument ?? vi.fn();
@@ -317,7 +318,7 @@ describe('Property 6: Delete confirmation calls delete_intent with the correct i
           const target = uniqueSummaries[targetIndex];
 
           // Mock list_intents to return the summaries
-          mockInvoke.mockImplementation(async (cmd: string, args?: unknown) => {
+          mockInvoke.mockImplementation(async (cmd: string, _args?: Record<string, unknown>) => {
             if (cmd === 'list_intents') return uniqueSummaries;
             if (cmd === 'delete_intent') return null;
             return null;
