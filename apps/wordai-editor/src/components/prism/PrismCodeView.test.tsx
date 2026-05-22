@@ -377,7 +377,7 @@ describe('PrismCodeView', () => {
       // Banner should still be in DOM (animating out) with opacity 0
       banner = container.querySelector('.prism-code-view-error-banner');
       expect(banner).not.toBeNull();
-      expect(banner?.style.opacity).toBe('0');
+      expect((banner as HTMLElement)?.style.opacity).toBe('0');
 
       // After 300ms, banner should be removed from DOM
       act(() => {

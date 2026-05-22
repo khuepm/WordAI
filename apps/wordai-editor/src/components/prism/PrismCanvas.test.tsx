@@ -108,8 +108,9 @@ const baseDocument: Document = {
   id: 'doc-1',
   title: 'Test Doc',
   content: '[]',
-  createdAt: new Date().toISOString(),
-  updatedAt: new Date().toISOString(),
+  metadata: { wordCount: 0, readingTime: 0, status: 'draft', tags: [] },
+  version: 1,
+  lastModified: new Date(),
 };
 
 const baseProps = {
