@@ -2745,7 +2745,7 @@ checksum = "04744f49eae99ab78e0d5c0b603ab218f515ea8cfe5a456d7629ad883a3b6e7d"
 [[package]]
 name = "orchestra-agent"
 version = "0.1.0"
-source = "git+https://github.com/lumibase-ai/orchestra-agent?branch=feat%2Finitial-runtime#33bec0359c47ffc802f445a4dbc36c3f63f0105f"
+source = "git+https://github.com/lumibase-ai/orchestra-agent?branch=main#6f165dc3a6ba8884d90451cf11ebea5be059ffba"
 dependencies = [
  "async-trait",
  "futures-util",
@@ -2759,7 +2759,7 @@ dependencies = [
 [[package]]
 name = "orchestra-anthropic"
 version = "0.1.0"
-source = "git+https://github.com/lumibase-ai/orchestra-agent?branch=feat%2Finitial-runtime#33bec0359c47ffc802f445a4dbc36c3f63f0105f"
+source = "git+https://github.com/lumibase-ai/orchestra-agent?branch=main#6f165dc3a6ba8884d90451cf11ebea5be059ffba"
 dependencies = [
  "async-stream",
  "async-trait",
