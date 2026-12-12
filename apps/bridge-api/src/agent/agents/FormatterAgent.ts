@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Formatter Agent
+ * AI Agent Framework — Formatter Agent
  *
  * Specialized agent for applying structural formatting, headings, lists,
  * and output transformations. Works on provided content without external tools.

@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Web Search Tool (Stub)
+ * AI Agent Framework — Web Search Tool (Stub)
  *
  * Placeholder implementation of a web search tool for agents.
  * Currently returns empty results; will be replaced with a real
@@ -81,7 +81,7 @@ export class WebSearchTool implements Tool {
     return { valid: true };
   }
 
-  async execute(input: unknown): Promise<ToolResult> {
+  async execute(_input: unknown): Promise<ToolResult> {
     const startTime = Date.now();
 
     // Stub implementation — always returns empty results

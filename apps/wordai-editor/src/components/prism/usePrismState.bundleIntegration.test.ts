@@ -56,7 +56,7 @@ function createMockBundle(intentId: string): AuraBundle {
         id: 'variant-2',
         label: 'Alternative',
         markdown: '# Alt',
-        createdBy: 'aurasphere',
+        createdBy: 'ai-agent',
         promptRef: 'prompt-1',
         createdAt: '2024-01-01T00:00:00.000Z',
       },

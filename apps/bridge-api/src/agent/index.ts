@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Engine Entry Point
+ * AI Agent Framework — Engine Entry Point
  *
  * Initializes and wires together all framework components:
  * - LLMProviderRegistry with MockProvider
@@ -26,9 +26,10 @@ import type {
   AgentTemplatesResponse,
   SSEEvent,
 } from './types';
-import { loadConfig, AuraSphereConfig } from './config';
+import { loadConfig, AIAgentConfig } from './config';
 import { LLMProviderRegistry } from './providers/LLMProviderRegistry';
 import { MockProvider } from './providers/MockProvider';
+import { AnthropicProvider } from './providers/AnthropicProvider';
 import { ToolRegistry } from './tools/ToolRegistry';
 import { DocumentRetrievalTool } from './tools/DocumentRetrievalTool';
 import { WebSearchTool } from './tools/WebSearchTool';
@@ -61,13 +62,13 @@ interface TaskRecord {
 // ---------------------------------------------------------------------------
 
 /**
- * Main entry point for the AuraSphere Agent Framework.
+ * Main entry point for the AI Agent Framework.
  *
  * Initializes all components on construction and provides methods for
  * executing agent tasks synchronously, streaming, and querying status.
  */
 export class AgentEngine {
-  private readonly config: AuraSphereConfig;
+  private readonly config: AIAgentConfig;
   private readonly providerRegistry: LLMProviderRegistry;
   private readonly toolRegistry: ToolRegistry;
   private readonly contextManager: ContextManager;
@@ -88,6 +89,18 @@ export class AgentEngine {
     this.providerRegistry = new LLMProviderRegistry();
     const mockProvider = new MockProvider();
     this.providerRegistry.register(mockProvider);
+    // Claude, when a tier is configured to use it. The API key comes from the config file
+    // or, when absent there, from ANTHROPIC_API_KEY.
+    if (this.config.turboProvider === 'anthropic' || this.config.proProvider === 'anthropic') {
+      const anthropic = this.config.providers?.anthropic;
+      this.providerRegistry.register(
+        new AnthropicProvider({
+          apiKey: anthropic?.apiKey,
+          baseUrl: anthropic?.baseUrl,
+          model: anthropic?.model || process.env.AI_AGENT_ANTHROPIC_MODEL,
+        }),
+      );
+    }
 
     // 3. Initialize ToolRegistry with built-in tools
     this.toolRegistry = new ToolRegistry();
@@ -123,7 +136,7 @@ export class AgentEngine {
     // 8. Initialize Orchestrator with agent map and context manager
     this.orchestrator = new Orchestrator(this.agents, this.contextManager);
 
-    logger.info('AuraSphere Agent Engine initialized', {
+    logger.info('AI Agent Engine initialized', {
       mode: this.config.mode,
       turboProvider: this.config.turboProvider,
       proProvider: this.config.proProvider,

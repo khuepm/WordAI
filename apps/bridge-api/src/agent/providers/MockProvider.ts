@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Mock LLM Provider
+ * AI Agent Framework — Mock LLM Provider
  *
  * A deterministic LLM provider implementation for development and testing.
  * Generates responses by hashing the first message content, ensuring

@@ -1,4 +1,6 @@
+pub mod agent_runtime;
 pub mod ai_service;
+pub mod ai_settings;
 pub mod docx_exporter;
 pub mod document_store;
 pub mod file_manager;
@@ -11,8 +13,8 @@ pub mod sqlite_store;
 
 use models::{
     AISuggestion, ArchiveSuggestion, ArchivedIntentDocument, ArchivedIntentSummary,
-    AuraDocument, CancellationToken, Document, DocumentBlock, DocumentSnapshot,
-    IntentSummary, IPCError, PausedProject,
+    AuraDocument, CancellationToken, ChatMessage, Document, DocumentBlock, DocumentSnapshot,
+    IntentSummary, IPCError, IPCResponse, PausedProject,
 };
 use pdf_export::PDFExportOptions;
 use sqlite_store::SqliteStore;
@@ -104,36 +106,48 @@ fn resolve_doc_path(app: &tauri::AppHandle, path: &str) -> Result<String, IPCErr
 /// Requirements: 6.2, 6.3, 6.4, 15.2
 #[tauri::command]
 async fn request_ai_suggestion(
+    app: tauri::AppHandle,
     context: String,
     selected_text: Option<String>,
-    api_key: String,
-    endpoint: Option<String>,
-) -> Result<Vec<AISuggestion>, IPCError> {
-    let connector = ai_service::AIServiceConnector::new(api_key, endpoint);
-    connector
-        .request_suggestion(&context, selected_text.as_deref())
-        .await
+) -> IPCResponse<Vec<AISuggestion>> {
+    let result = async {
+        ai_settings::connector(&app)?
+            .request_suggestion(&context, selected_text.as_deref())
+            .await
+    };
+    result.await.into()
 }
 
-/// Send a chat message to the AI assistant.
+/// Send a chat message to the AI assistant. `history` is the conversation so far and
+/// `context` the text of the open document.
 /// Requirements: 23.2, 23.4, 15.2
 #[tauri::command]
 async fn send_chat_message(
+    app: tauri::AppHandle,
     message: String,
-    history: Vec<String>,
-    api_key: String,
-    endpoint: Option<String>,
-) -> Result<String, IPCError> {
-    let connector = ai_service::AIServiceConnector::new(api_key, endpoint);
-    connector.send_chat_message(&message, &history).await
+    history: Option<Vec<ai_service::ChatTurn>>,
+    context: Option<String>,
+) -> IPCResponse<ChatMessage> {
+    let result = async {
+        let content = ai_settings::connector(&app)?
+            .send_chat_message(&message, &history.unwrap_or_default(), context.as_deref())
+            .await?;
+        Ok(ChatMessage {
+            id: uuid::Uuid::new_v4().to_string(),
+            role: "assistant".to_string(),
+            content,
+            timestamp: chrono::Utc::now().to_rfc3339(),
+        })
+    };
+    result.await.into()
 }
 
-/// Check whether the AI service is reachable with the given credentials.
+/// Whether the AI assistant can be used: a Claude API key is configured. This does not
+/// call the API.
 /// Requirements: 25.4, 15.2
 #[tauri::command]
-async fn check_ai_health(api_key: String, endpoint: Option<String>) -> bool {
-    let connector = ai_service::AIServiceConnector::new(api_key, endpoint);
-    connector.check_health().await
+async fn check_ai_health() -> bool {
+    ai_settings::is_configured()
 }
 
 // ── PDF Export Command ────────────────────────────────────────────────────────
@@ -510,8 +524,7 @@ async fn update_memory_access(
 #[tauri::command(rename_all = "snake_case")]
 async fn get_archive_suggestions(
     active_doc_id: String,
-    api_key: String,
-    endpoint: Option<String>,
+    app: tauri::AppHandle,
     state: tauri::State<'_, SqliteStore>,
 ) -> Result<Vec<ArchiveSuggestion>, IPCError> {
     // Get the document content to use as context for the AI
@@ -529,7 +542,7 @@ async fn get_archive_suggestions(
         .collect::<Vec<_>>()
         .join("\n");
 
-    let connector = ai_service::AIServiceConnector::new(api_key, endpoint);
+    let connector = ai_settings::connector(&app)?;
     connector.get_archive_suggestions(&context).await
 }
 
@@ -539,8 +552,7 @@ async fn get_archive_suggestions(
 #[tauri::command(rename_all = "snake_case")]
 async fn generate_archive_summary(
     id: String,
-    api_key: String,
-    endpoint: Option<String>,
+    app: tauri::AppHandle,
     state: tauri::State<'_, SqliteStore>,
 ) -> Result<String, IPCError> {
     // Get the archived document content
@@ -558,7 +570,7 @@ async fn generate_archive_summary(
         .collect::<Vec<_>>()
         .join("\n");
 
-    let connector = ai_service::AIServiceConnector::new(api_key, endpoint);
+    let connector = ai_settings::connector(&app)?;
     connector.generate_archive_summary(&content).await
 }
 
@@ -610,6 +622,7 @@ pub fn run() {
             app.manage(store);
             app.manage(ExportCancelState::new());
             app.manage(ImportCancelState::new());
+            app.manage(agent_runtime::AgentRuns::default());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -648,6 +661,11 @@ pub fn run() {
             generate_archive_summary,
             list_paused_projects,
             get_project_documents,
+            // Orchestra agent runtime
+            agent_runtime::agent_run,
+            agent_runtime::agent_cancel,
+            ai_settings::get_ai_settings,
+            ai_settings::save_ai_settings,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

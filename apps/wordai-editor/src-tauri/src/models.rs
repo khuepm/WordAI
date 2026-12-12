@@ -30,6 +30,7 @@ pub struct Document {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct AISuggestion {
     pub id: String,
     pub suggested_text: String,
@@ -42,6 +43,35 @@ pub struct AISuggestion {
 pub struct IPCError {
     pub code: String,
     pub message: String,
+}
+
+/// The envelope the AI panel reads: a command that returns it never rejects, and failures
+/// travel in `error`.
+#[derive(Debug, Clone, Serialize)]
+pub struct IPCResponse<T> {
+    pub success: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub data: Option<T>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error: Option<IPCError>,
+}
+
+impl<T> From<Result<T, IPCError>> for IPCResponse<T> {
+    fn from(result: Result<T, IPCError>) -> Self {
+        match result {
+            Ok(data) => Self { success: true, data: Some(data), error: None },
+            Err(error) => Self { success: false, data: None, error: Some(error) },
+        }
+    }
+}
+
+/// A chat message as the AI panel renders it.
+#[derive(Debug, Clone, Serialize)]
+pub struct ChatMessage {
+    pub id: String,
+    pub role: String,
+    pub content: String,
+    pub timestamp: String, // ISO 8601
 }
 
 /// A point-in-time snapshot of a document, stored in version history.

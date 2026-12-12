@@ -1,5 +1,5 @@
 /**
- * PrismCanvas — Unit tests for multi-column layout, AuraSphere wiring,
+ * PrismCanvas — Unit tests for multi-column layout, AI Agent wiring,
  * toast notification, and disablePromote.
  * Validates: Requirements 1.1, 7.9, 8.1, 8.7, 10.9, 11.4, 11.5
  */
@@ -47,7 +47,7 @@ vi.mock('../../utils/blockToMarkdown', () => ({
 }));
 
 // Mock usePrismState to control slot state directly
-const mockAddAuraSphereVariants = vi.fn();
+const mockAddAIAgentVariants = vi.fn();
 const mockPromoteVariant = vi.fn();
 const mockDiscardVariant = vi.fn();
 const mockUpdateVariantContent = vi.fn();
@@ -92,7 +92,7 @@ function createMockState(slotCount: 1 | 2 | 3) {
     setFocus: mockSetFocus,
     toggleSyncScroll: mockToggleSyncScroll,
     pinVariant: mockPinVariant,
-    addAuraSphereVariants: mockAddAuraSphereVariants,
+    addAIAgentVariants: mockAddAIAgentVariants,
     saveError: null,
     retrySave: vi.fn(),
   };
@@ -240,8 +240,8 @@ describe('PrismCanvas — Multi-column layout', () => {
     });
   });
 
-  describe('AuraSphere suggestion wiring (Req 8.1, 8.7)', () => {
-    it('calls addAuraSphereVariants when auraSuggestion prop changes', () => {
+  describe('AI Agent suggestion wiring (Req 8.1, 8.7)', () => {
+    it('calls addAIAgentVariants when auraSuggestion prop changes', () => {
       mockStateReturn = createMockState(1);
       const suggestion = {
         variants: [
@@ -251,14 +251,14 @@ describe('PrismCanvas — Multi-column layout', () => {
 
       render(<PrismCanvas {...baseProps} auraSuggestion={suggestion} />);
 
-      expect(mockAddAuraSphereVariants).toHaveBeenCalledWith(suggestion);
+      expect(mockAddAIAgentVariants).toHaveBeenCalledWith(suggestion);
     });
 
-    it('does not call addAuraSphereVariants when auraSuggestion is null', () => {
+    it('does not call addAIAgentVariants when auraSuggestion is null', () => {
       mockStateReturn = createMockState(1);
       render(<PrismCanvas {...baseProps} auraSuggestion={null} />);
 
-      expect(mockAddAuraSphereVariants).not.toHaveBeenCalled();
+      expect(mockAddAIAgentVariants).not.toHaveBeenCalled();
     });
   });
 
@@ -282,7 +282,7 @@ describe('PrismCanvas — Multi-column layout', () => {
 
       const toast = container.querySelector('.prism-canvas__toast');
       expect(toast).not.toBeNull();
-      expect(toast?.textContent).toContain('AuraSphere');
+      expect(toast?.textContent).toContain('AI Agent');
     });
 
     it('does not show toast when at least one variant parses successfully', () => {

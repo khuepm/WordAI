@@ -8,7 +8,7 @@ WordAI is a desktop text editor built with Tauri (Rust backend) + React (TypeScr
 ```
 wordai-editor/
 ├── src/                      # Frontend source code (React + TypeScript)
-│   ├── components/          # React components (EditorCanvas, AuraSpherePanel, etc.)
+│   ├── components/          # React components (EditorCanvas, AIAgentPanel, etc.)
 │   ├── services/            # Frontend services (documentService, stateManager, etc.)
 │   ├── types/               # TypeScript type definitions
 │   ├── App.tsx              # Main application component

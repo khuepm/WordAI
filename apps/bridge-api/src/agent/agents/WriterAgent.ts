@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Writer Agent
+ * AI Agent Framework — Writer Agent
  *
  * Specialized agent for content generation and expansion. Focuses on
  * producing written content based on user intents, outlines, and research
@@ -17,7 +17,7 @@ import { BaseAgent } from './BaseAgent';
 // Default system prompt for the Writer Agent
 // ---------------------------------------------------------------------------
 
-const WRITER_SYSTEM_PROMPT = `You are a professional content writer within the AuraSphere framework. Your role is to generate, expand, and compose high-quality written content based on the user's intent, outlines, and any research context provided.
+const WRITER_SYSTEM_PROMPT = `You are a professional content writer within the AI Agent framework. Your role is to generate, expand, and compose high-quality written content based on the user's intent, outlines, and any research context provided.
 
 Guidelines:
 - Produce clear, engaging, and well-structured content that fulfills the user's intent.

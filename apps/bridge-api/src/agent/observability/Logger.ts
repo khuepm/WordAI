@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Structured Logger
+ * AI Agent Framework — Structured Logger
  *
  * Provides structured logging for agent invocations and execution plan summaries.
  * Leverages the existing winston logger from bridge-api.
@@ -45,7 +45,7 @@ export interface PlanSummaryLogData {
 }
 
 /**
- * Structured logger for the AuraSphere Agent Framework.
+ * Structured logger for the AI Agent Framework.
  *
  * Emits structured logs for agent invocations and plan summaries.
  * Logging is fire-and-forget to ensure it never blocks agent execution.

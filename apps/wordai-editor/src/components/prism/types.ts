@@ -19,7 +19,7 @@ export type PrismCodeSubTab = 'markdown' | 'aura' | 'ooxml' | 'html';
  * - markdown: file .md hoặc nội dung thuần
  * - html: file .html/.htm
  * - docx: file .docx (luôn readonly, bắt buộc có filePath)
- * - aura: variant từ AuraSphere synthesis
+ * - aura: variant từ AI Agent synthesis
  */
 export type PrismSourceFormat =
   | { kind: 'markdown'; filePath?: string }
@@ -39,9 +39,9 @@ export interface PrismVariant {
   blockContent: string;
   /** Nguồn gốc của variant */
   source: PrismSourceFormat;
-  /** ID prompt AuraSphere nếu do AI sinh */
+  /** ID prompt AI Agent nếu do AI sinh */
   promptRef?: string;
-  /** true = không bị ghi đè khi AuraSphere push */
+  /** true = không bị ghi đè khi AI Agent push */
   pinned: boolean;
   /** true = có thay đổi chưa persist */
   dirty: boolean;
@@ -86,7 +86,7 @@ export interface AuraVariantEntry {
   id: string;
   label: string;
   markdown: string;
-  createdBy: 'user' | 'aurasphere';
+  createdBy: 'user' | 'ai-agent';
   promptRef?: string;
   /** ISO 8601 */
   createdAt: string;
@@ -95,9 +95,9 @@ export interface AuraVariantEntry {
 }
 
 /**
- * Suggestion từ AuraSphere chứa 1-3 variant gợi ý.
+ * Suggestion từ AI Agent chứa 1-3 variant gợi ý.
  */
-export interface AuraSphereSuggestion {
+export interface AIAgentSuggestion {
   variants: {
     label: string;
     markdown: string;

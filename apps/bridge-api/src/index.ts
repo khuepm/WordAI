@@ -283,7 +283,7 @@ app.patch('/user/preferences', (req, res) => {
 });
 
 // ---------------------------------------------------------------------------
-// AuraSphere Agent Engine — mount at /ai/agent
+// AI Agent Engine — mount at /ai/agent
 // Requirements: 6.7, 6.9
 // ---------------------------------------------------------------------------
 

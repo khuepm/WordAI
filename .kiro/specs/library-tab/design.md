@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Library Tab adds a fully functional document management view to the WordAI desktop editor. It replaces the currently static "Library" `<a>` link in `TopNavBar` with a navigable tab that renders `LibraryView` — a full-screen panel for browsing, searching, filtering, creating, importing, and deleting AuraSphere intent documents stored in AuraBrain.
+The Library Tab adds a fully functional document management view to the WordAI desktop editor. It replaces the currently static "Library" `<a>` link in `TopNavBar` with a navigable tab that renders `LibraryView` — a full-screen panel for browsing, searching, filtering, creating, importing, and deleting AI Agent intent documents stored in AuraBrain.
 
 The implementation follows the existing patterns in the codebase: no router, no new npm packages, inline styles with CSS variables, React Context + useReducer for global state, and Tauri IPC for all backend communication.
 

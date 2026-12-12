@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Orchestrator
+ * AI Agent Framework — Orchestrator
  *
  * Executes multi-agent workflows defined by an ExecutionPlan DAG.
  * Supports sequential, parallel, and conditional step execution with

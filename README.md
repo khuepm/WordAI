@@ -10,8 +10,8 @@
 
 ## Key Features
 
-### 🔮 AuraSphere
-Just define your **intents** — publish in any format you want. AuraSphere takes your ideas and transforms them into PDFs, documents, web pages, or any output format you need. No templates, no rigid structures — only your creativity and AI doing the heavy lifting.
+### 🔮 AI Agent
+Just define your **intents** — publish in any format you want. AI Agent takes your ideas and transforms them into PDFs, documents, web pages, or any output format you need. No templates, no rigid structures — only your creativity and AI doing the heavy lifting.
 
 ### ✨ Magic in Content Editing
 No need to worry about formatting, styling, or layout. **AI takes care of it for you.** Simply write your content and let the magic happen — headings, lists, emphasis, and structure are applied automatically so you can stay in the flow of writing.
@@ -132,8 +132,8 @@ On the Change Date the license automatically converts to Apache 2.0. See the [`L
 
 ## 主要功能
 
-### 🔮 AuraSphere
-只需定义您的**意图**，即可发布任何格式。AuraSphere 将您的想法转化为 PDF、文档、网页或任何您需要的输出格式。无需模板，无需固定结构 — 只有您的创意和 AI 的强大能力。
+### 🔮 AI Agent
+只需定义您的**意图**，即可发布任何格式。AI Agent 将您的想法转化为 PDF、文档、网页或任何您需要的输出格式。无需模板，无需固定结构 — 只有您的创意和 AI 的强大能力。
 
 ### ✨ 内容编辑的魔法
 无需担心排版、样式或布局。**AI 会为您处理一切。** 您只需书写内容，标题、列表、强调和结构都会自动应用，让您保持写作的流畅状态。
@@ -169,8 +169,8 @@ pnpm test       # 运行测试
 
 ## 主な機能
 
-### 🔮 AuraSphere
-**インテント**を定義するだけで、お好みの形式で公開できます。AuraSphere はあなたのアイデアを PDF、ドキュメント、ウェブページ、その他必要な出力形式に変換します。テンプレートも固定構造も不要 — あなたの創造性と AI が全てを処理します。
+### 🔮 AI Agent
+**インテント**を定義するだけで、お好みの形式で公開できます。AI Agent はあなたのアイデアを PDF、ドキュメント、ウェブページ、その他必要な出力形式に変換します。テンプレートも固定構造も不要 — あなたの創造性と AI が全てを処理します。
 
 ### ✨ コンテンツ編集のマジック
 フォーマット、スタイル、レイアウトを気にする必要はありません。**AI がすべてを処理します。** コンテンツを書くだけで、見出し、リスト、強調、構造が自動的に適用され、執筆に集中できます。
@@ -206,8 +206,8 @@ pnpm test       # テストを実行
 
 ## Características Principales
 
-### 🔮 AuraSphere
-Solo define tus **intenciones** — publica en cualquier formato que desees. AuraSphere transforma tus ideas en PDFs, documentos, páginas web o cualquier formato de salida que necesites. Sin plantillas, sin estructuras rígidas — solo tu creatividad y la IA haciendo el trabajo pesado.
+### 🔮 AI Agent
+Solo define tus **intenciones** — publica en cualquier formato que desees. AI Agent transforma tus ideas en PDFs, documentos, páginas web o cualquier formato de salida que necesites. Sin plantillas, sin estructuras rígidas — solo tu creatividad y la IA haciendo el trabajo pesado.
 
 ### ✨ Magia en la Edición de Contenido
 No te preocupes por el formato, el estilo o el diseño. **La IA se encarga de todo.** Simplemente escribe tu contenido y deja que la magia suceda — los títulos, listas, énfasis y estructura se aplican automáticamente para que puedas mantenerte en el flujo de escritura.
@@ -243,8 +243,8 @@ pnpm test       # Ejecutar pruebas
 
 ## Tính Năng Chính
 
-### 🔮 AuraSphere
-Chỉ cần định nghĩa **ý định** của bạn — xuất bản với bất kỳ định dạng nào bạn muốn. AuraSphere biến ý tưởng của bạn thành PDF, tài liệu, trang web hoặc bất kỳ định dạng đầu ra nào bạn cần. Không cần mẫu, không cần cấu trúc cứng nhắc — chỉ có sự sáng tạo của bạn và AI làm phần việc nặng.
+### 🔮 AI Agent
+Chỉ cần định nghĩa **ý định** của bạn — xuất bản với bất kỳ định dạng nào bạn muốn. AI Agent biến ý tưởng của bạn thành PDF, tài liệu, trang web hoặc bất kỳ định dạng đầu ra nào bạn cần. Không cần mẫu, không cần cấu trúc cứng nhắc — chỉ có sự sáng tạo của bạn và AI làm phần việc nặng.
 
 ### ✨ Phép Màu Trong Biên Tập Nội Dung
 Không cần lo lắng về định dạng, kiểu dáng hay bố cục. **AI sẽ lo tất cả cho bạn.** Chỉ cần viết nội dung và để phép màu xảy ra — tiêu đề, danh sách, nhấn mạnh và cấu trúc được áp dụng tự động để bạn luôn tập trung vào việc viết.

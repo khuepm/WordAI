@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Structured Error Types
+ * AI Agent Framework — Structured Error Types
  *
  * Defines the error taxonomy for the agent engine, including error codes,
  * a custom error class, and recoverability classification.
@@ -27,7 +27,7 @@ export type LLMProviderErrorCode =
 // ---------------------------------------------------------------------------
 
 /**
- * Complete error code taxonomy for the AuraSphere Agent Engine.
+ * Complete error code taxonomy for the AI Agent Engine.
  * Includes all LLM provider errors plus agent-specific, tool, and API errors.
  */
 export type AgentErrorCode =
@@ -50,7 +50,7 @@ export type AgentErrorCode =
 // ---------------------------------------------------------------------------
 
 /**
- * Structured error class for the AuraSphere Agent Engine.
+ * Structured error class for the AI Agent Engine.
  *
  * Extends the built-in Error with machine-readable error_code, optional
  * agent_id and task_id for traceability, and a recoverable flag indicating

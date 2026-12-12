@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Trace ID Propagation
+ * AI Agent Framework — Trace ID Propagation
  *
  * Provides distributed tracing support by generating unique trace IDs and
  * propagating them through the execution chain. Each Bridge_API request
@@ -34,7 +34,7 @@ export interface TraceContext {
 
 /**
  * Utility class for generating and propagating trace IDs through the
- * AuraSphere agent execution chain.
+ * AI Agent agent execution chain.
  *
  * Usage:
  * 1. At the Bridge_API request boundary, call `generateTraceId()` to create

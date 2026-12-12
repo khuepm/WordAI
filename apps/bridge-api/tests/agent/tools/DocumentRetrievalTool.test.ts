@@ -1,5 +1,5 @@
 /**
- * Unit tests for AuraSphere DocumentRetrievalTool
+ * Unit tests for AI Agent DocumentRetrievalTool
  *
  * Tests cover:
  * - toolId is 'document_retrieval'

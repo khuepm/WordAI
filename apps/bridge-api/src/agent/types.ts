@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Shared Type Definitions
+ * AI Agent Framework — Shared Type Definitions
  *
  * All interfaces, types, and enumerations used across the agent framework.
  * This file serves as the single source of truth for the framework's type system.

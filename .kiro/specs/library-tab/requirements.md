@@ -2,11 +2,11 @@
 
 ## Introduction
 
-The Library Tab is a dedicated view within the WordAI desktop editor (Tauri + React) that serves as the central hub for managing AuraSphere intent documents. It replaces the currently static "Library" navigation link in the TopNavBar with a fully functional view that allows users to browse, search, filter, create, open, import, and delete AuraSphere intent documents stored in AuraBrain. The Library Tab integrates with the existing navigation model (Drafts / Archive / Library) and the AuraBrain Tauri backend (`list_intents`, `get_intent`, `sync_intent`, `delete_intent` IPC commands).
+The Library Tab is a dedicated view within the WordAI desktop editor (Tauri + React) that serves as the central hub for managing AI Agent intent documents. It replaces the currently static "Library" navigation link in the TopNavBar with a fully functional view that allows users to browse, search, filter, create, open, import, and delete AI Agent intent documents stored in AuraBrain. The Library Tab integrates with the existing navigation model (Drafts / Archive / Library) and the AuraBrain Tauri backend (`list_intents`, `get_intent`, `sync_intent`, `delete_intent` IPC commands).
 
 ## Glossary
 
-- **AuraBrain**: The Rust/Tauri backend storage engine responsible for persisting AuraSphere intent documents locally.
+- **AuraBrain**: The Rust/Tauri backend storage engine responsible for persisting AI Agent intent documents locally.
 - **AuraIntentDocument**: The canonical document format used by WordAI, consisting of `id`, `intent_name`, `content: AuraDocumentBlock[]`, `version`, `created_at`, and `updated_at`.
 - **AuraIntentSummary**: A lightweight summary of an intent document containing `id`, `intent_name`, `created_at`, `updated_at`, and `version`, returned by `list_intents`.
 - **Library_View**: The full-screen view rendered when the user activates the Library tab in the TopNavBar.
@@ -40,7 +40,7 @@ The Library Tab is a dedicated view within the WordAI desktop editor (Tauri + Re
 
 ### Requirement 2: Display Document List
 
-**User Story:** As a user, I want to see all my saved AuraSphere documents in the Library so that I can quickly find and access my work.
+**User Story:** As a user, I want to see all my saved AI Agent documents in the Library so that I can quickly find and access my work.
 
 #### Acceptance Criteria
 
@@ -84,7 +84,7 @@ The Library Tab is a dedicated view within the WordAI desktop editor (Tauri + Re
 
 ### Requirement 5: Open File from File System
 
-**User Story:** As a user, I want to browse my file system and open a traditional document file so that I can import it into my Library as an AuraSphere document.
+**User Story:** As a user, I want to browse my file system and open a traditional document file so that I can import it into my Library as an AI Agent document.
 
 #### Acceptance Criteria
 
@@ -99,7 +99,7 @@ The Library Tab is a dedicated view within the WordAI desktop editor (Tauri + Re
 
 ### Requirement 6: Convert and Save Imported Document
 
-**User Story:** As a user, I want imported traditional documents to be automatically converted to AuraSphere format and saved to AuraBrain so that they appear in my Library and are available for editing.
+**User Story:** As a user, I want imported traditional documents to be automatically converted to AI Agent format and saved to AuraBrain so that they appear in my Library and are available for editing.
 
 #### Acceptance Criteria
 

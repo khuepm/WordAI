@@ -153,11 +153,28 @@ const handlers: Record<string, (args: any) => unknown> = {
   },
 
   request_ai_suggestion() {
-    return [];
+    return { success: true, data: [] };
   },
 
   send_chat_message() {
-    return 'Mock AI response (browser dev mode)';
+    return {
+      success: true,
+      data: {
+        id: crypto.randomUUID(),
+        role: 'assistant',
+        content: 'Mock AI response (browser dev mode)',
+        timestamp: new Date().toISOString(),
+      },
+    };
+  },
+
+  get_ai_settings() {
+    return { provider: 'anthropic', model: 'claude-opus-5-5', endpoint: null, hasApiKey: false, apiKeySource: null };
+  },
+
+  save_ai_settings({ model, endpoint }: { model: string; endpoint: string | null }) {
+    console.warn('[mock] save_ai_settings does not store a key in browser dev mode');
+    return { provider: 'anthropic', model, endpoint, hasApiKey: false, apiKeySource: null };
   },
 
   export_to_pdf() {

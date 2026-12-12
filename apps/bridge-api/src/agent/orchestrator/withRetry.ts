@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Retry Logic with Exponential Backoff
+ * AI Agent Framework — Retry Logic with Exponential Backoff
  *
  * Provides a generic retry wrapper for LLM provider calls with:
  * - Exponential backoff (1s, 2s, 4s, capped at 8s)

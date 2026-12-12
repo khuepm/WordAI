@@ -6,7 +6,7 @@ Prism là một layer bọc ngoài `EditorCanvas` hiện tại, cho phép ngư�
 
 Nguyên tắc cốt lõi: **Single source of truth = Intent**. Variant chỉ là biểu diễn của trạng thái nội dung, không phải entity độc lập. Code view là transformer (Block JSON ↔ Markdown), không phải editor riêng. Persist tối thiểu — UI state per-session, nội dung trong Intent hoặc `.aura` bundle.
 
-Prism tích hợp với AuraSphere để nhận các variant do AI sinh ra, hỗ trợ workflow so sánh và chọn lựa nội dung tối ưu.
+Prism tích hợp với AI Agent để nhận các variant do AI sinh ra, hỗ trợ workflow so sánh và chọn lựa nội dung tối ưu.
 
 ## Architecture
 
@@ -34,7 +34,7 @@ graph TD
     ABS --> AuraBundle[.aura Bundle Storage]
     ISS --> Intent[Intent Source Detection]
     
-    ASP[AuraSpherePanel] -->|AuraSphereSuggestion| PrismCanvas
+    ASP[AIAgentPanel] -->|AIAgentSuggestion| PrismCanvas
 ```
 
 ### Sơ đồ luồng dữ liệu (Data Flow)
@@ -91,19 +91,19 @@ sequenceDiagram
     usePrismState-->>PrismToolbar: PrismState (1 slot active)
 ```
 
-### Sơ đồ AuraSphere Integration
+### Sơ đồ AI Agent Integration
 
 ```mermaid
 sequenceDiagram
     participant User
-    participant AuraSpherePanel
+    participant AIAgentPanel
     participant PrismCanvas
     participant usePrismState
 
-    User->>AuraSpherePanel: Yêu cầu AI sinh variant
-    AuraSpherePanel->>AuraSpherePanel: Gọi AI API
-    AuraSpherePanel-->>PrismCanvas: AuraSphereSuggestion (1-3 variants)
-    PrismCanvas->>usePrismState: addAuraSphereVariants(suggestion)
+    User->>AIAgentPanel: Yêu cầu AI sinh variant
+    AIAgentPanel->>AIAgentPanel: Gọi AI API
+    AIAgentPanel-->>PrismCanvas: AIAgentSuggestion (1-3 variants)
+    PrismCanvas->>usePrismState: addAIAgentVariants(suggestion)
     usePrismState->>usePrismState: Tìm slot trống (skip pinned)
     usePrismState->>usePrismState: Đẩy variant vào slots
     usePrismState-->>PrismCanvas: Updated PrismState
@@ -129,14 +129,14 @@ interface PrismCanvasProps {
   onOpenVersionHistory?: () => void;
   fontSize?: number;
   onFontSizeChange?: (size: number) => void;
-  auraSuggestion?: AuraSphereSuggestion | null;
+  auraSuggestion?: AIAgentSuggestion | null;
 }
 ```
 
 **Trách nhiệm**:
 - Quản lý layout responsive 1/2/3 cột dựa trên số variant active
 - Dispatch action: addVariant, discardVariant, promoteVariant
-- Nhận AuraSphereSuggestion và phân phối vào slots trống
+- Nhận AIAgentSuggestion và phân phối vào slots trống
 - Forward props tương thích với EditorCanvas cho slot chính (slot 0)
 
 ### Component 2: PrismVariantPane
@@ -230,7 +230,7 @@ interface UsePrismStateReturn {
   setFocus: (slotIndex: PrismSlotIndex) => void;
   toggleSyncScroll: () => void;
   pinVariant: (slotIndex: PrismSlotIndex) => void;
-  addAuraSphereVariants: (suggestion: AuraSphereSuggestion) => void;
+  addAIAgentVariants: (suggestion: AIAgentSuggestion) => void;
 }
 
 function usePrismState(intentId: string, initialContent: string): UsePrismStateReturn;
@@ -250,8 +250,8 @@ interface PrismVariant {
   label: string;               // "Trang trọng" / "Thân mật" / tên do user đặt
   blockContent: string;        // JSON string cho react-block-text
   source: PrismSourceFormat;   // nguồn gốc của variant
-  promptRef?: string;          // ID prompt AuraSphere nếu do AI sinh
-  pinned: boolean;             // true = không bị ghi đè khi AuraSphere push
+  promptRef?: string;          // ID prompt AI Agent nếu do AI sinh
+  pinned: boolean;             // true = không bị ghi đè khi AI Agent push
   dirty: boolean;              // true = có thay đổi chưa persist
 }
 ```
@@ -310,8 +310,8 @@ interface AuraVariantEntry {
   id: string;
   label: string;
   markdown: string;
-  createdBy: 'user' | 'aurasphere';
-  promptRef?: string;              // ID prompt + context AuraSphere đã dùng
+  createdBy: 'user' | 'ai-agent';
+  promptRef?: string;              // ID prompt + context AI Agent đã dùng
   createdAt: string;               // ISO 8601
   archivedAt?: string;             // ISO 8601, undefined = active
 }
@@ -325,10 +325,10 @@ interface AuraVariantEntry {
 - `promotedVariantId` nếu không null phải match 1 variant.id trong mảng
 - `lastModified` phải là ISO 8601 hợp lệ
 
-### Model 5: AuraSphereSuggestion
+### Model 5: AIAgentSuggestion
 
 ```typescript
-interface AuraSphereSuggestion {
+interface AIAgentSuggestion {
   variants: {
     label: string;
     markdown: string;
@@ -556,11 +556,11 @@ function promoteVariant(
 }
 ```
 
-### Algorithm 4: Add AuraSphere Variants
+### Algorithm 4: Add AI Agent Variants
 
 ```typescript
-// ALGORITHM: addAuraSphereVariants
-// INPUT: state (PrismState), suggestion (AuraSphereSuggestion)
+// ALGORITHM: addAIAgentVariants
+// INPUT: state (PrismState), suggestion (AIAgentSuggestion)
 // OUTPUT: updated PrismState
 // PRECONDITION:
 //   - suggestion.variants.length >= 1 && <= 3
@@ -571,9 +571,9 @@ function promoteVariant(
 //   - Slot 0 (user's content) được giữ nguyên nếu có content
 // LOOP INVARIANT: Số slot pinned không thay đổi sau operation
 
-function addAuraSphereVariants(
+function addAIAgentVariants(
   state: PrismState,
-  suggestion: AuraSphereSuggestion
+  suggestion: AIAgentSuggestion
 ): PrismState {
   const newSlots = [...state.slots] as (PrismVariant | null)[];
   let suggestionIndex = 0;
@@ -822,13 +822,13 @@ function PrismCanvas({ document, ... }: PrismCanvasProps) {
     updateVariantContent,
     setViewMode,
     toggleSyncScroll,
-    addAuraSphereVariants,
+    addAIAgentVariants,
   } = usePrismState(document.id, document.content);
 
-  // Khi nhận suggestion từ AuraSphere
+  // Khi nhận suggestion từ AI Agent
   useEffect(() => {
     if (auraSuggestion) {
-      addAuraSphereVariants(auraSuggestion);
+      addAIAgentVariants(auraSuggestion);
     }
   }, [auraSuggestion]);
 
@@ -885,7 +885,7 @@ forAll(validBlockContent, (content) => {
 
 ### Property 2: Slot Structural Invariant
 
-*For any* PrismState sau bất kỳ operation nào (add, discard, promote, AuraSphere push), mảng slots luôn có length === 3, slot 0 luôn không null, và số slot active nằm trong khoảng [1, 3].
+*For any* PrismState sau bất kỳ operation nào (add, discard, promote, AI Agent push), mảng slots luôn có length === 3, slot 0 luôn không null, và số slot active nằm trong khoảng [1, 3].
 
 ```typescript
 forAll(prismState, (state) => {
@@ -917,14 +917,14 @@ forAll(validState, slotIndex, (state, idx) => {
 
 ### Property 4: Pin/Protected Slot Invariant
 
-*For any* addAuraSphereVariants operation hoặc promote operation, slot có pinned=true không bao giờ bị ghi đè hoặc archive. Đồng thời, slot 0 có content không bị ghi đè bởi AuraSphere, và slot dirty không bị ghi đè.
+*For any* addAIAgentVariants operation hoặc promote operation, slot có pinned=true không bao giờ bị ghi đè hoặc archive. Đồng thời, slot 0 có content không bị ghi đè bởi AI Agent, và slot dirty không bị ghi đè.
 
 ```typescript
 forAll(stateWithPinnedSlots, suggestion, (state, sugg) => {
   const pinnedBefore = state.slots
     .filter(s => s?.pinned)
     .map(s => s!.id);
-  const newState = addAuraSphereVariants(state, sugg);
+  const newState = addAIAgentVariants(state, sugg);
   const pinnedAfter = newState.slots
     .filter(s => s?.pinned)
     .map(s => s!.id);
@@ -1007,15 +1007,15 @@ forAll(invalidMarkdown, previousBlockContent, (md, prevContent) => {
 
 **Validates: Requirements 4.7, 10.2**
 
-### Property 9: AuraSphere Partial Failure Resilience
+### Property 9: AI Agent Partial Failure Resilience
 
-*For any* AuraSphereSuggestion chứa mix variant có markdown hợp lệ và không hợp lệ, usePrismState chỉ thêm các variant parse thành công và bỏ qua variant parse thất bại — số variant được thêm bằng số variant có markdown hợp lệ (trong giới hạn slot trống).
+*For any* AIAgentSuggestion chứa mix variant có markdown hợp lệ và không hợp lệ, usePrismState chỉ thêm các variant parse thành công và bỏ qua variant parse thất bại — số variant được thêm bằng số variant có markdown hợp lệ (trong giới hạn slot trống).
 
 ```typescript
 forAll(mixedSuggestion, validState, (sugg, state) => {
   const validVariants = sugg.variants.filter(v => canParse(v.markdown));
   const emptySlots = countAvailableSlots(state);
-  const newState = addAuraSphereVariants(state, sugg);
+  const newState = addAIAgentVariants(state, sugg);
   const addedCount = countActive(newState) - countActive(state);
   return addedCount === Math.min(validVariants.length, emptySlots);
 });
@@ -1069,7 +1069,7 @@ forAll(stateWithEmptySlot, (state) => {
 - Variant vẫn tồn tại trong memory (session state)
 **Phục hồi**: User giải phóng disk space → retry save tự động ở lần debounce tiếp theo
 
-### Error Scenario 4: AuraSphere Returns Invalid Suggestion
+### Error Scenario 4: AI Agent Returns Invalid Suggestion
 
 **Điều kiện**: AI trả về suggestion với variants rỗng hoặc markdown không parse được
 **Phản hồi**:
@@ -1077,7 +1077,7 @@ forAll(stateWithEmptySlot, (state) => {
 - Nếu `variants.length === 0`: ignore, log warning
 - Nếu markdown parse fail cho 1 variant: skip variant đó, xử lý các variant còn lại
 - Hiển thị toast nếu tất cả variants đều fail
-**Phục hồi**: User có thể yêu cầu AuraSphere sinh lại
+**Phục hồi**: User có thể yêu cầu AI Agent sinh lại
 
 ### Error Scenario 5: Exceed Maximum Variants
 
@@ -1099,7 +1099,7 @@ forAll(stateWithEmptySlot, (state) => {
 2. `auraSchema` validate: accept bundle hợp lệ, reject bundle thiếu field / sai type
 3. `detectSource` logic: test mỗi file extension + fallback
 4. `promoteVariant` logic: verify archive, promotedVariantId, markdown update
-5. `addAuraSphereVariants`: verify pin protection, slot filling order
+5. `addAIAgentVariants`: verify pin protection, slot filling order
 
 **Property-Based Testing** (fast-check):
 - Round-trip text preservation
@@ -1115,7 +1115,7 @@ forAll(stateWithEmptySlot, (state) => {
 1. `PrismCanvas` mount → mở 2 Variant → Promote slot 2 → state về 1 Variant với content slot 2
 2. View toggle (Preview ↔ Code) giữ scroll position
 3. Code view nhập Markdown sai → banner lỗi, Preview không thay đổi
-4. Pin variant → AuraSphere push không ghi đè slot pinned
+4. Pin variant → AI Agent push không ghi đè slot pinned
 5. Discard variant → slot trở thành null, layout co lại
 6. Sync scroll toggle → scroll position đồng bộ giữa các pane
 
@@ -1125,7 +1125,7 @@ forAll(stateWithEmptySlot, (state) => {
 
 **Key scenarios**:
 - Keyboard shortcuts: `Cmd+1/2/3` chuyển focus slot, `Cmd+P` promote, `Cmd+Enter` add variant
-- Full workflow: Mở document → AuraSphere sinh 2 variant → so sánh → Promote → verify content
+- Full workflow: Mở document → AI Agent sinh 2 variant → so sánh → Promote → verify content
 - Persistence: Tạo variant → reload app → verify bundle được restore
 
 ## Performance Considerations
@@ -1143,7 +1143,7 @@ forAll(stateWithEmptySlot, (state) => {
 - **File path validation**: `intentSourceService.detectSource()` phải validate file path trước khi đọc — không cho phép path traversal (`../`)
 - **Markdown injection**: `markdownToBlock()` phải sanitize HTML entities trong markdown input trước khi tạo block content
 - **AuraBundle integrity**: Schema validation (zod) cho mọi bundle load từ disk — reject bundle không match schema
-- **AuraSphere response**: Validate và sanitize AI-generated markdown trước khi inject vào editor
+- **AI Agent response**: Validate và sanitize AI-generated markdown trước khi inject vào editor
 - **OOXML readonly enforcement**: Code view cho `.docx` source PHẢI luôn readonly — không có code path nào cho phép ghi ngược
 
 ## Dependencies

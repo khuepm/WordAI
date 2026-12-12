@@ -53,7 +53,7 @@
 | Mở Intent mới | Hiển thị 1 Variant duy nhất ở slot 1. Slot 2, 3 trống. |
 | Bấm `+ Variant` (khi đang single) | Slot 2 hiện ra với clone của Variant 1. |
 | Bấm `+ Variant` (khi đang 2 Variant) | Slot 3 hiện ra. Sau đó nút `+` bị disable. |
-| AuraSphere sinh ≥ 2 đề xuất | Tự động lấp đầy slot 2 (và 3 nếu có) bằng các đề xuất. Slot 1 giữ nguyên bản hiện tại của user. |
+| AI Agent sinh ≥ 2 đề xuất | Tự động lấp đầy slot 2 (và 3 nếu có) bằng các đề xuất. Slot 1 giữ nguyên bản hiện tại của user. |
 | Bấm `Discard` ở Variant n | Slot n trống. Các slot phía sau **không** dồn lên — giữ vị trí cố định để mắt đỡ "nhảy". |
 | Bấm `Promote` ở Variant n | Variant n trở thành nội dung chính. Các Variant khác được Discard (nếu chưa Pin). Layout về single. |
 
@@ -80,7 +80,7 @@
 | `.md` | (chỉ 1 tab `Markdown`) | ✅ |
 | `.html` | (chỉ 1 tab `HTML`) | ✅ |
 | `.docx` | (chỉ 1 tab `OOXML`) | ❌ readonly |
-| AuraSphere synthesis | `Markdown` + `.aura` | ✅ Markdown / ❌ .aura |
+| AI Agent synthesis | `Markdown` + `.aura` | ✅ Markdown / ❌ .aura |
 
 ## 4. Edit trong Code view
 
@@ -105,9 +105,9 @@
 
 | Tình huống | Hiển thị |
 |------------|---------|
-| Slot trống | Nút lớn `+ Add Variant` + hint *"Dùng AuraSphere để gợi ý hoặc clone từ Variant khác"* |
+| Slot trống | Nút lớn `+ Add Variant` + hint *"Dùng AI Agent để gợi ý hoặc clone từ Variant khác"* |
 | Code view khi Intent quá dài (> 200KB) | Banner *"Code view tạm tắt — nội dung quá lớn"* + nút `Show anyway` |
-| AuraSphere đang sinh Variant | Skeleton shimmer trong slot, không block các Variant khác |
+| AI Agent đang sinh Variant | Skeleton shimmer trong slot, không block các Variant khác |
 | Sync scroll bật nhưng 2 pane khác chiều dài | Sync theo **% chiều dài**, không theo px |
 
 ## 7. Accessibility

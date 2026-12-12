@@ -5,7 +5,7 @@
 
 This design system moves away from the cluttered, utility-first interfaces of traditional word processors toward a "Focus-first" editorial experience. The goal is to eliminate the "software" feel and replace it with a "workspace" feel. We achieve this through **Intentional Asymmetry** and **Tonal Depth**—breaking the rigid 12-column grid to allow text to breathe, using wide margins and off-center alignments that mimic high-end print journalism. 
 
-The system rejects the "box-in-a-box" layout. Instead, it treats the UI as a series of fluid, overlapping sheets of digital paper. We prioritize the "AuraSphere" concept: AI is not a sidebar tool but a soft, glowing presence that emerges from the negative space when needed, then recedes into the background to preserve the user's flow.
+The system rejects the "box-in-a-box" layout. Instead, it treats the UI as a series of fluid, overlapping sheets of digital paper. We prioritize the "AI Agent" concept: AI is not a sidebar tool but a soft, glowing presence that emerges from the negative space when needed, then recedes into the background to preserve the user's flow.
 
 ---
 
@@ -52,7 +52,7 @@ Avoid shadows for static elements. Instead, stack containers:
 *   Place an `outline-variant` ghost-border (10% opacity) around a `surface-container-high` card to give it a "paper-thin" edge against a `surface` background.
 
 ### Ambient Shadows
-For "AuraSphere" components (floating AI suggestions):
+For "AI Agent" components (floating AI suggestions):
 *   **Blur:** 40px - 60px.
 *   **Spread:** -5px.
 *   **Color:** `on-surface` at 4% opacity, or `primary` at 8% opacity for AI-specific "glows." This mimics natural light diffusion.
@@ -69,7 +69,7 @@ If contrast ratios fail, use a 1px border using `outline-variant` at 15% opacity
 *   **Interaction:** On hover, the button should transition to `primary-container` with a subtle `primary` outer glow (4px blur).
 *   **States:** Use `surface-tint` for pressed states to simulate "liquid" displacement.
 
-### AuraSphere Suggestions (Custom Component)
+### AI Agent Suggestions (Custom Component)
 Instead of a standard dropdown, AI suggestions appear as glassmorphic "bubbles" that bleed into the editor background.
 *   **Background:** `surface-container-lowest` at 70% opacity + backdrop-blur.
 *   **Shadow:** `primary` tinted ambient shadow (8%).

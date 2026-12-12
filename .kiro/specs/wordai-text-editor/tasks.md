@@ -193,9 +193,9 @@ The implementation follows an incremental approach: project setup → core edito
     - Test timeout behavior
     - _Requirements: 6.3, 6.4, 16.1, 16.2, 16.3_
 
-- [x] 8. Implement AuraSphere Panel component (Frontend - React/TypeScript)
-  - [x] 8.1 Create AuraSpherePanel base component
-    - Create components/AuraSpherePanel.tsx with AuraSpherePanel Props interface
+- [x] 8. Implement AI Agent Panel component (Frontend - React/TypeScript)
+  - [x] 8.1 Create AIAgentPanel base component
+    - Create components/AIAgentPanel.tsx with AIAgentPanel Props interface
     - Implement slide-in/slide-out animation (300ms)
     - Apply glassmorphism styling with backdrop blur
     - Use Manrope font for all UI text
@@ -203,8 +203,8 @@ The implementation follows an incremental approach: project setup → core edito
 
   - [x] 8.2 Implement AI trigger from EditorCanvas
     - Add Cmd+K keyboard shortcut handler in EditorCanvas
-    - Pass TextSelection or cursor context to AuraSpherePanel
-    - Open AuraSpherePanel with smooth animation
+    - Pass TextSelection or cursor context to AIAgentPanel
+    - Open AIAgentPanel with smooth animation
     - Adjust EditorCanvas width when panel opens
     - _Requirements: 5.1, 5.2, 5.3, 5.5, 21.1_
 
@@ -238,7 +238,7 @@ The implementation follows an incremental approach: project setup → core edito
     - Maintain chat history for current session
     - _Requirements: 23.1, 23.2, 23.3, 23.4, 23.5_
 
-  - [x] 8.7 Write unit tests for AuraSpherePanel
+  - [x] 8.7 Write unit tests for AIAgentPanel
     - Test panel opens/closes with correct animations
     - Test AI request submission and error handling
     - Test suggestion card rendering and sorting
@@ -277,7 +277,7 @@ The implementation follows an incremental approach: project setup → core edito
     - Add Edit button to enable inline editing
     - Implement real-time preview for edited text
     - Apply modified suggestion on accept
-    - Keep AuraSpherePanel open after closing Negotiation Panel
+    - Keep AIAgentPanel open after closing Negotiation Panel
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5_
 
   - [x] 10.5 Implement Escape key to close panel
@@ -391,7 +391,7 @@ The implementation follows an incremental approach: project setup → core edito
   - [x] 14.3 Wire state manager to components
     - Wrap application with state context provider
     - Connect EditorCanvas to state manager
-    - Connect AuraSpherePanel to state manager
+    - Connect AIAgentPanel to state manager
     - Connect NegotiationPanel to state manager
     - Connect RenderDrawer to state manager
     - _Requirements: 17.1_
@@ -490,7 +490,7 @@ The implementation follows an incremental approach: project setup → core edito
 
 - [x] 19. Final integration and wiring
   - [x] 19.1 Wire all components together
-    - Ensure EditorCanvas, AuraSpherePanel, NegotiationPanel, RenderDrawer, TopNavBar are properly integrated
+    - Ensure EditorCanvas, AIAgentPanel, NegotiationPanel, RenderDrawer, TopNavBar are properly integrated
     - Verify all IPC commands are registered and working
     - Test complete user workflows end-to-end
     - _Requirements: All requirements_

@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Research Write Edit Format Workflow Template
+ * AI Agent Framework — Research Write Edit Format Workflow Template
  *
  * A sequential four-step workflow: Research → Writer → Editor → Formatter.
  * The full content pipeline: gather information, produce content,

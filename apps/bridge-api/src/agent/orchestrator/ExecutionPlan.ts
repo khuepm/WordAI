@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Execution Plan (DAG)
+ * AI Agent Framework — Execution Plan (DAG)
  *
  * Defines the execution plan structure and provides utilities for:
  * - Validating DAG acyclicity using Kahn's algorithm (topological sort)

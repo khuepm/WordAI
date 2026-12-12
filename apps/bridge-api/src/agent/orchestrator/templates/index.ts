@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Workflow Template Registry
+ * AI Agent Framework — Workflow Template Registry
  *
  * Central registry for predefined workflow templates. Provides lookup
  * by template_id and exports all available templates.

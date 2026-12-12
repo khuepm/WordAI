@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Tool Registry
+ * AI Agent Framework — Tool Registry
  *
  * Manages registration, discovery, and invocation of tools available to agents.
  * Enforces access control (allowed_tools), input validation (JSON Schema),

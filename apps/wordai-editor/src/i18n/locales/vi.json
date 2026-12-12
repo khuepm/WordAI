@@ -98,6 +98,21 @@
       }
     },
     "aiEngine": {
+      "claudeApi": {
+        "title": "Claude API",
+        "description": "Kết nối trợ lý với Claude bằng API key Anthropic của bạn.",
+        "keyLabel": "API key",
+        "keyPlaceholderSaved": "Nhập key mới để thay key đã lưu",
+        "keySaved": "Key đã được lưu trong keychain của hệ thống.",
+        "keyFromEnvironment": "Đang dùng key từ biến môi trường ANTHROPIC_API_KEY.",
+        "keyMissing": "Chưa cấu hình key. Tính năng AI sẽ tắt cho tới khi bạn thêm key.",
+        "modelLabel": "Model",
+        "endpointLabel": "API endpoint (không bắt buộc)",
+        "endpointHint": "Để trống để dùng api.anthropic.com. Phải là https, trừ localhost.",
+        "save": "Lưu",
+        "removeKey": "Xoá key",
+        "saved": "Đã lưu"
+      },
       "sectionTitle": "Cài đặt AI Engine",
       "sectionDescription": "Cấu hình trí tuệ hỗ trợ viết — từ agent backbone đến sự sáng tạo.",
       "active": "Đang hoạt động",
@@ -272,7 +287,7 @@
     "sidebar": {
       "systemConfiguration": "Cấu hình hệ thống",
       "proCard": {
-        "title": "AuraSphere Pro",
+        "title": "AI Agent Pro",
         "description": "Mở khóa cửa sổ ngữ cảnh lớn hơn và các mô hình độc quyền."
       }
     }
@@ -401,26 +416,26 @@
     "signOut": "Đăng xuất"
   },
   "sidebar": {
-    "auraSphereAI": "AuraSphere AI",
+    "aiAgent": "AI Agent",
     "analytics": "Phân tích",
     "versionHistory": "Lịch sử phiên bản",
     "settings": "Cài đặt",
-    "signInToUseAI": "Đăng nhập để dùng AuraSphere AI",
+    "signInToUseAI": "Đăng nhập để dùng AI Agent",
     "aiQuotaExceeded": "Đã hết hạn mức AI",
     "aiUnavailable": "Tính năng AI không khả dụng — tài khoản bị tạm khóa"
   },
-  "auraPanel": {
+  "aiAgentPanel": {
     "subtitle": "Trợ lý viết AI",
     "closeAriaLabel": "Đóng panel AI",
     "dismissSuggestion": "Bỏ qua đề xuất",
     "retryButton": "Thử lại",
-    "chatPlaceholder": "Hỏi AuraSphere...",
+    "chatPlaceholder": "Hỏi AI Agent...",
     "sendButton": "Gửi"
   },
   "aiAccess": {
     "guest": {
       "title": "Đăng nhập để dùng tính năng AI",
-      "description": "AuraSphere AI chỉ dành cho người dùng đã đăng nhập. Đăng nhập để truy cập hỗ trợ viết AI, đề xuất và nhiều hơn nữa.",
+      "description": "AI Agent chỉ dành cho người dùng đã đăng nhập. Đăng nhập để truy cập hỗ trợ viết AI, đề xuất và nhiều hơn nữa.",
       "signIn": "Đăng nhập"
     },
     "quotaExceeded": {
@@ -590,7 +605,7 @@
       },
       "memoryAccess": {
         "title": "Bật/Tắt truy cập bộ nhớ",
-        "description": "Cho phép AuraSphere AI tham chiếu mục này khi tạo nội dung.",
+        "description": "Cho phép AI Agent tham chiếu mục này khi tạo nội dung.",
         "enabled": "Truy cập bộ nhớ đã bật",
         "disabled": "Truy cập bộ nhớ đã tắt"
       }

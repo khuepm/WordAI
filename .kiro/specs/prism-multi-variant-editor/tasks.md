@@ -2,7 +2,7 @@
 
 ## Overview
 
-Triển khai Prism Multi-Variant Editor theo 6 milestone tuần tự: Foundation (types + hook + skeleton), Multi-slot layout, Code view + Markdown round-trip, .aura bundle persistence, AuraSphere wiring, và Polish (keyboard shortcuts, sync scroll, accessibility, perf). Mỗi milestone xây dựng trên milestone trước, đảm bảo không có code orphan. Sử dụng TypeScript, React 18, CodeMirror 6, zod, Vitest + fast-check.
+Triển khai Prism Multi-Variant Editor theo 6 milestone tuần tự: Foundation (types + hook + skeleton), Multi-slot layout, Code view + Markdown round-trip, .aura bundle persistence, AI Agent wiring, và Polish (keyboard shortcuts, sync scroll, accessibility, perf). Mỗi milestone xây dựng trên milestone trước, đảm bảo không có code orphan. Sử dụng TypeScript, React 18, CodeMirror 6, zod, Vitest + fast-check.
 
 ## Tasks
 
@@ -16,7 +16,7 @@ Triển khai Prism Multi-Variant Editor theo 6 milestone tuần tự: Foundation
     - Định nghĩa `PrismVariant` interface với id, label, blockContent, source, promptRef, pinned, dirty
     - Định nghĩa `PrismState` interface với slots, modes, codeSubTabs, focusedSlot, syncScroll
     - Định nghĩa `PrismSourceFormat` discriminated union (markdown/html/docx/aura)
-    - Định nghĩa `AuraBundle`, `AuraVariantEntry`, `AuraSphereSuggestion` interfaces
+    - Định nghĩa `AuraBundle`, `AuraVariantEntry`, `AIAgentSuggestion` interfaces
     - _Requirements: 1.2, 1.3, 5.6, 8.5_
 
   - [x] 1.3 Tạo `usePrismState` hook tại `src/components/prism/usePrismState.ts`
@@ -25,7 +25,7 @@ Triển khai Prism Multi-Variant Editor theo 6 milestone tuần tự: Foundation
     - Implement `discardVariant`: set slot thành null (từ chối nếu slotIndex === 0)
     - Implement `updateVariantContent`: cập nhật blockContent cho slot chỉ định
     - Implement `setViewMode`, `setCodeSubTab`, `setFocus`, `toggleSyncScroll`
-    - Chưa implement promote, pin, AuraSphere (milestone sau)
+    - Chưa implement promote, pin, AI Agent (milestone sau)
     - _Requirements: 1.2, 1.3, 1.4, 1.6, 1.7, 7.6, 7.7_
 
   - [x] 1.4 Viết property test cho slot structural invariant
@@ -188,9 +188,9 @@ Triển khai Prism Multi-Variant Editor theo 6 milestone tuần tự: Foundation
 - [x] 8. Checkpoint — Đảm bảo tất cả tests pass
   - Đảm bảo tất cả tests pass, hỏi người dùng nếu có thắc mắc.
 
-- [x] 9. M5 — AuraSphere wiring: panel generates ≥2 variants, fill slots, Pin/Promote
-  - [x] 9.1 Implement `addAuraSphereVariants` trong usePrismState
-    - Nhận AuraSphereSuggestion, validate từng variant (label không rỗng, markdown parse được)
+- [x] 9. M5 — AI Agent wiring: panel generates ≥2 variants, fill slots, Pin/Promote
+  - [x] 9.1 Implement `addAIAgentVariants` trong usePrismState
+    - Nhận AIAgentSuggestion, validate từng variant (label không rỗng, markdown parse được)
     - Phân phối vào slot trống theo thứ tự index tăng dần
     - Bỏ qua slot pinned, slot 0 có content, slot dirty
     - Bỏ qua variant không hợp lệ, tiếp tục xử lý variant còn lại
@@ -206,7 +206,7 @@ Triển khai Prism Multi-Variant Editor theo 6 milestone tuần tự: Foundation
 
   - [x] 9.3 Implement `pinVariant` / `unpinVariant` trong usePrismState
     - Toggle pinned flag trên variant
-    - Variant pinned không bị archive khi promote, không bị ghi đè bởi AuraSphere
+    - Variant pinned không bị archive khi promote, không bị ghi đè bởi AI Agent
     - _Requirements: 7.5, 7.8_
 
   - [x] 9.4 Viết property test cho promote correctness
@@ -214,27 +214,27 @@ Triển khai Prism Multi-Variant Editor theo 6 milestone tuần tự: Foundation
     - **Validates: Requirements 7.1, 7.2, 7.4**
 
   - [x] 9.5 Viết property test cho pin/protected slot invariant
-    - **Property 4: Pin/Protected Slot Invariant** — slot pinned không bị ghi đè bởi AuraSphere hoặc archive bởi promote
+    - **Property 4: Pin/Protected Slot Invariant** — slot pinned không bị ghi đè bởi AI Agent hoặc archive bởi promote
     - **Validates: Requirements 7.3, 7.5, 8.2, 8.3, 8.4**
 
   - [x] 9.6 Viết property test cho archive idempotency
     - **Property 5: Archive Idempotency** — variant đã archived không bị thay đổi archivedAt khi promote lại
     - **Validates: Requirements 7.3**
 
-  - [x] 9.7 Viết property test cho AuraSphere partial failure resilience
-    - **Property 9: AuraSphere Partial Failure Resilience** — chỉ variant parse thành công được thêm, variant lỗi bị bỏ qua
+  - [x] 9.7 Viết property test cho AI Agent partial failure resilience
+    - **Property 9: AI Agent Partial Failure Resilience** — chỉ variant parse thành công được thêm, variant lỗi bị bỏ qua
     - **Validates: Requirements 10.8**
 
-  - [x] 9.8 Wire AuraSphere suggestion vào PrismCanvas
-    - Nhận auraSuggestion prop, gọi addAuraSphereVariants khi có suggestion mới
+  - [x] 9.8 Wire AI Agent suggestion vào PrismCanvas
+    - Nhận auraSuggestion prop, gọi addAIAgentVariants khi có suggestion mới
     - Hiển thị toast nếu tất cả variant parse thất bại
     - Disable nút Promote khi chỉ có 1 variant active
     - _Requirements: 8.1, 8.7, 7.9, 10.9_
 
-  - [x] 9.9 Viết unit tests cho promote, pin, AuraSphere integration
+  - [x] 9.9 Viết unit tests cho promote, pin, AI Agent integration
     - Test promote slot 2 → state về 1 slot, content đúng
-    - Test pin variant → AuraSphere push không ghi đè
-    - Test AuraSphere suggestion với 2 variant → fill 2 slot trống
+    - Test pin variant → AI Agent push không ghi đè
+    - Test AI Agent suggestion với 2 variant → fill 2 slot trống
     - Test tất cả slot đầy → variant thừa bị bỏ qua
     - _Requirements: 7.1, 7.5, 8.1, 8.6_
 

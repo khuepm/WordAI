@@ -5,6 +5,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { invoke } from '@tauri-apps/api/core';
+import { ClaudeApiSettings } from './ClaudeApiSettings';
 import type { Tab } from '../types/preferences';
 import { Tooltip } from './Tooltip';
 import { useViewportSize, MODAL_BREAKPOINTS } from '../hooks/useViewportSize';
@@ -551,6 +552,9 @@ function AIEngineTab() {
           "{t('settings.aiEngine.intro.quote')}"
         </p>
       </div>
+
+      {/* Claude API connection */}
+      <ClaudeApiSettings />
 
       {/* Connect Agent */}
       <div data-setting-id="ai-engine.agent">

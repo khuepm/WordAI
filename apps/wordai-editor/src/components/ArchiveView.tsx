@@ -121,7 +121,7 @@ export function ArchiveView({ onOpenDocument, onTabChange, currentDocumentId }: 
         // AI suggestions are optional — skip if no document is open
         // and gracefully handle failures (missing API key, etc.)
         currentDocumentId
-          ? invoke<ArchiveSuggestion[]>('get_archive_suggestions', { active_doc_id: currentDocumentId, api_key: '', endpoint: null })
+          ? invoke<ArchiveSuggestion[]>('get_archive_suggestions', { active_doc_id: currentDocumentId })
             .catch(() => [] as ArchiveSuggestion[])
           : Promise.resolve([] as ArchiveSuggestion[]),
         invoke<PausedProject[]>('list_paused_projects'),

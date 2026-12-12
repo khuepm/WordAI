@@ -8,19 +8,19 @@
 |-----|------|------------|
 | **Prism** | Feature codename | Toàn bộ surface multi-variant + dual-mode (Preview/Code) trong WordAI editor. |
 | **Intent** | Domain entity | Đơn vị nội dung mà người dùng đang sửa (đã tồn tại — không đổi). |
-| **AuraSphere** | Subsystem | Lớp AI sinh nội dung và đề xuất Variant (đã tồn tại — không đổi). |
+| **AI Agent** | Subsystem | Lớp AI sinh nội dung và đề xuất Variant (đã tồn tại — không đổi). |
 
 ## Thuật ngữ riêng của Prism
 
 | Tên | Loại | Định nghĩa |
 |-----|------|------------|
-| **Variant** | UI primitive | Một trong tối đa 3 cột song song của Prism. Mỗi Variant trỏ tới đúng 1 bản nháp của Intent (do AuraSphere sinh hoặc do user clone). |
+| **Variant** | UI primitive | Một trong tối đa 3 cột song song của Prism. Mỗi Variant trỏ tới đúng 1 bản nháp của Intent (do AI Agent sinh hoặc do user clone). |
 | **Variant slot** | UI primitive | Vị trí cố định 1/2/3 trong layout. Slot có thể trống hoặc chứa 1 Variant. |
 | **Preview** | View mode | Chế độ render giàu (block UI hiện tại của react-block-text). Mặc định khi vào Variant. |
 | **Code** | View mode | Chế độ raw source. Nội dung phụ thuộc vào nguồn của Intent (xem `Source format` bên dưới). |
 | **Promote** | Action | Đẩy 1 Variant lên thành nội dung chính của Intent (ghi đè block content), các Variant còn lại được lưu vào history. |
 | **Discard** | Action | Bỏ Variant khỏi Prism mà không Promote. |
-| **Pin** | Action | Khoá Variant ở slot hiện tại để không bị AuraSphere ghi đè khi sinh nháp mới. |
+| **Pin** | Action | Khoá Variant ở slot hiện tại để không bị AI Agent ghi đè khi sinh nháp mới. |
 
 ## Source format trong Code view
 
@@ -29,7 +29,7 @@
 | File `.md` import vào | **Markdown source** giống file gốc | ✅ |
 | File `.docx` import vào | **OOXML** (`word/document.xml`) — readonly trong giai đoạn 1 | ⚠️ chỉ xem |
 | File `.html` import vào | **HTML source** | ✅ |
-| Intent thuần do AuraSphere tổng hợp (Synthesis) | **Markdown** *(canonical)* + sub-tab **`.aura`** *(JSON đầy đủ context AI)* | ✅ |
+| Intent thuần do AI Agent tổng hợp (Synthesis) | **Markdown** *(canonical)* + sub-tab **`.aura`** *(JSON đầy đủ context AI)* | ✅ |
 
 ## File format mới: `.aura`
 
@@ -43,9 +43,9 @@ Bundle JSON do dự án tự định nghĩa, dùng khi Intent không có file g�
   "canonical": "markdown",         // format được dùng làm chuẩn
   "markdown": "...",               // text Markdown chính
   "variants": [
-    { "id": "v_formal",   "label": "Trang trọng", "markdown": "...", "createdBy": "aurasphere", "promptRef": "..." },
-    { "id": "v_friendly", "label": "Thân mật",    "markdown": "...", "createdBy": "aurasphere", "promptRef": "..." },
-    { "id": "v_concise",  "label": "Súc tích",    "markdown": "...", "createdBy": "aurasphere", "promptRef": "..." }
+    { "id": "v_formal",   "label": "Trang trọng", "markdown": "...", "createdBy": "ai-agent", "promptRef": "..." },
+    { "id": "v_friendly", "label": "Thân mật",    "markdown": "...", "createdBy": "ai-agent", "promptRef": "..." },
+    { "id": "v_concise",  "label": "Súc tích",    "markdown": "...", "createdBy": "ai-agent", "promptRef": "..." }
   ],
   "promotedVariantId": "v_formal", // null nếu chưa promote
   "lastModified": "2026-04-28T03:00:00Z"
@@ -60,7 +60,7 @@ Trong quá trình thảo luận có xuất hiện các alias bên dưới. **Kh�
 - ~~Facet~~ → dùng **Variant**
 - ~~Source view~~ → dùng **Code**
 - ~~Glyph / Rune~~ → dùng **Preview / Code**
-- ~~Synthesis~~ → vẫn dùng được như mô tả tự nhiên ("Intent là một synthesis của AuraSphere") nhưng **không** là entity name trong code.
+- ~~Synthesis~~ → vẫn dùng được như mô tả tự nhiên ("Intent là một synthesis của AI Agent") nhưng **không** là entity name trong code.
 
 ## Quy ước đặt tên trong code
 
