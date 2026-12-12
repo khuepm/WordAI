@@ -6,7 +6,7 @@
  * Requirements: 1.1, 1.2, 1.3, 1.4, 1.6, 1.7, 1.8, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6
  */
 
-import { useEffect, useRef, useCallback, useState, createContext, useContext } from 'react';
+import { useEffect, useLayoutEffect, useRef, useCallback, useState, createContext, useContext } from 'react';
 import { createPortal } from 'react-dom';
 import { useFocusTrap } from './useFocusTrap';
 import { LoginForm } from './LoginForm';
@@ -76,6 +76,9 @@ export function AuthModal({
   const [displayedView, setDisplayedView] = useState<AuthView>(initialView);
   const [viewVisible, setViewVisible] = useState(true);
 
+  // Container height animation (Req 9.6). Undefined = 'auto' (not measured yet).
+  const [containerHeight, setContainerHeight] = useState<number | undefined>(undefined);
+
   // Integrate focus trap
   useFocusTrap(modalRef, isOpen);
 
@@ -99,6 +102,27 @@ export function AuthModal({
       setIsSubmitting(false);
     }
   }, [isOpen, initialView]);
+
+  // Track the content height so the container animates between sizes (Req 9.6).
+  // A ResizeObserver follows every change — view switches, error banners,
+  // validation messages — so the fixed height never clips content under the
+  // container's overflow: hidden.
+  useLayoutEffect(() => {
+    const content = contentRef.current;
+    if (!isOpen || !content) {
+      setContainerHeight(undefined);
+      return;
+    }
+    const measure = () => {
+      const height = content.offsetHeight;
+      setContainerHeight(height > 0 ? height : undefined);
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, [isOpen]);
 
   // Handle view navigation with transition animation
   const handleNavigate = useCallback(
@@ -272,7 +296,8 @@ export function AuthModal({
             position: 'relative',
             overflow: 'hidden',
             transform: 'scale(1)',
-            transition: 'transform 0.2s',
+            height: containerHeight !== undefined ? `${containerHeight}px` : 'auto',
+            transition: 'height 200ms ease-out, transform 0.2s',
           }}
         >
           {/* Top gradient bar */}

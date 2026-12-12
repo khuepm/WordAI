@@ -6,6 +6,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { ResetSuccessView, type ResetSuccessViewProps } from './ResetSuccessView';
+import i18n from '../../i18n';
 
 function renderResetSuccessView(overrides: Partial<ResetSuccessViewProps> = {}) {
   const defaultProps: ResetSuccessViewProps = {
@@ -19,20 +20,22 @@ describe('ResetSuccessView — container styling (Req 6.1)', () => {
   it('renders a glassmorphism container with correct classes', () => {
     renderResetSuccessView();
 
-    const container = screen.getByRole('heading', { level: 2 }).closest('div');
-    expect(container).toHaveClass('bg-surface-container-lowest/80');
-    expect(container).toHaveClass('backdrop-blur-[20px]');
-    expect(container).toHaveClass('rounded-[24px]');
-    expect(container).toHaveClass('p-12');
-    expect(container).toHaveClass('ring-1');
-    expect(container).toHaveClass('ring-outline-variant/15');
+    // Styled inline since the auth UI restyle (commit e240c76).
+    const container = screen.getByRole('heading', { level: 2 }).closest('div') as HTMLElement;
+    expect(container.style.backgroundColor).toBe('rgba(255, 255, 255, 0.8)');
+    expect(container.style.borderRadius).toBe('1.5rem');
+    expect(container.style.padding).toBe('3rem');
+    expect(container.style.boxShadow).toContain('rgba(199, 196, 215, 0.15)');
   });
 
   it('renders a top glow gradient bar', () => {
     const { container } = renderResetSuccessView();
 
-    const glowBar = container.querySelector('.bg-gradient-to-r.from-transparent.via-primary\\/30.to-transparent.h-1');
-    expect(glowBar).toBeInTheDocument();
+    const root = container.firstElementChild as HTMLElement;
+    const glowBar = root.firstElementChild as HTMLElement;
+    expect(glowBar.style.position).toBe('absolute');
+    expect(glowBar.style.height).toBe('4px');
+    expect(glowBar.getAttribute('style')).toContain('linear-gradient(to right, transparent, rgba(67, 67, 213, 0.3), transparent)');
   });
 });
 
@@ -41,16 +44,22 @@ describe('ResetSuccessView — success icon (Req 6.2)', () => {
     renderResetSuccessView();
 
     const icon = screen.getByText('check_circle');
-    expect(icon).toHaveClass('text-[80px]');
-    expect(icon).toHaveClass('text-primary');
-    expect(icon).toHaveStyle({ fontVariationSettings: "'FILL' 1" });
+    expect(icon).toHaveClass('material-symbols-outlined');
+    expect(icon.style.fontSize).toBe('80px');
+    expect(icon.getAttribute('style')).toContain('--md-sys-color-primary');
+    expect(icon.getAttribute('style')).toContain("'FILL' 1");
   });
 
   it('renders a background glow behind the icon', () => {
     const { container } = renderResetSuccessView();
 
-    const glow = container.querySelector('.bg-primary\\/10.rounded-full.blur-\\[20px\\].scale-150');
-    expect(glow).toBeInTheDocument();
+    const icon = screen.getByText('check_circle');
+    const glow = icon.previousElementSibling as HTMLElement;
+    expect(glow).not.toBeNull();
+    expect(glow.style.borderRadius).toBe('50%');
+    expect(glow.style.transform).toBe('scale(1.5)');
+    expect(glow.getAttribute('style')).toContain('blur(20px)');
+    expect(container).toContainElement(glow);
   });
 });
 
@@ -59,7 +68,7 @@ describe('ResetSuccessView — heading (Req 6.3)', () => {
     renderResetSuccessView();
 
     const heading = screen.getByRole('heading', { level: 2 });
-    expect(heading).toHaveTextContent('Đã gửi email thành công!');
+    expect(heading).toHaveTextContent(i18n.t('auth.resetSuccess.title'));
   });
 
   it('has correct styling classes on heading', () => {
@@ -76,13 +85,13 @@ describe('ResetSuccessView — subtitle (Req 6.4)', () => {
   it('displays the subtitle text', () => {
     renderResetSuccessView();
 
-    expect(screen.getByText('Vui lòng kiểm tra hòm thư của bạn.')).toBeInTheDocument();
+    expect(screen.getByText(i18n.t('auth.resetSuccess.subtitle'))).toBeInTheDocument();
   });
 
   it('has correct styling classes on subtitle', () => {
     renderResetSuccessView();
 
-    const subtitle = screen.getByText('Vui lòng kiểm tra hòm thư của bạn.');
+    const subtitle = screen.getByText(i18n.t('auth.resetSuccess.subtitle'));
     expect(subtitle).toHaveClass('font-body');
     expect(subtitle).toHaveClass('text-lg');
     expect(subtitle).toHaveClass('text-on-surface-variant');
@@ -94,7 +103,7 @@ describe('ResetSuccessView — back to login button (Req 6.5)', () => {
     renderResetSuccessView();
 
     const button = screen.getByTestId('nav-to-login-from-success');
-    expect(button).toHaveTextContent('Về trang Đăng nhập');
+    expect(button).toHaveTextContent(i18n.t('auth.resetSuccess.backToLogin'));
   });
 
   it('has correct styling classes on button', () => {

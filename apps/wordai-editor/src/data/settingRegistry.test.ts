@@ -137,7 +137,7 @@ describe('SettingRegistry — new AuraBrain entries: QuickSearch integration', (
   it('general.autoSyncEnabled entry has correct label and keywords', () => {
     const entry = SETTING_REGISTRY.find((e) => e.id === 'general.autoSyncEnabled');
     expect(entry).toBeDefined();
-    expect(entry!.label).toBe('Auto Sync');
+    expect(entry!.label).toBe('AuraBrain Sync');
     expect(entry!.keywords).toContain('autosync');
     expect(entry!.keywords).toContain('tự động đồng bộ');
   });
@@ -145,7 +145,7 @@ describe('SettingRegistry — new AuraBrain entries: QuickSearch integration', (
   it('general.autoSyncInterval entry has correct label and keywords', () => {
     const entry = SETTING_REGISTRY.find((e) => e.id === 'general.autoSyncInterval');
     expect(entry).toBeDefined();
-    expect(entry!.label).toBe('Auto Sync Interval');
+    expect(entry!.label).toBe('AuraBrain Sync Interval');
     expect(entry!.keywords).toContain('sync frequency');
     expect(entry!.keywords).toContain('khoảng thời gian đồng bộ');
   });

@@ -7,8 +7,8 @@
 
 import { type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { firebaseResetPassword } from '../../services/firebaseAuthService';
-import { mapFirebaseError, mapNetworkError } from '../../utils/authErrorMapper';
+import { authResetPassword } from '../../services/auth';
+import { mapAuthError, mapNetworkError } from '../../utils/authErrorMapper';
 
 export interface ForgotPasswordFormProps {
   email: string;
@@ -52,8 +52,8 @@ export function ForgotPasswordForm({
     setIsSubmitting(true);
 
     try {
-      // Call Firebase sendPasswordResetEmail (Req 5.6)
-      await firebaseResetPassword(email.trim());
+      // Ask the auth provider to send a reset email (Req 5.6)
+      await authResetPassword(email.trim());
 
       // On success: navigate to reset-success view
       onNavigate('reset-success');
@@ -65,14 +65,14 @@ export function ForgotPasswordForm({
         return;
       }
 
-      // Firebase errors (have a `code` property)
+      // Auth provider errors (have a normalized `code` property)
       if (
         error &&
         typeof error === 'object' &&
         'code' in error &&
         typeof (error as { code: unknown }).code === 'string'
       ) {
-        onError(mapFirebaseError((error as { code: string }).code, t));
+        onError(mapAuthError((error as { code: string }).code, t));
         return;
       }
 
@@ -85,6 +85,7 @@ export function ForgotPasswordForm({
 
   return (
     <div
+      data-testid="forgot-password-view"
       style={{
         backgroundColor: 'rgba(255, 255, 255, 0.8)',
         backdropFilter: 'blur(20px)',
@@ -184,6 +185,7 @@ export function ForgotPasswordForm({
           {/* Back Link — Req 5.5 */}
           <button
             type="button"
+            data-testid="nav-to-login-from-forgot-password"
             onClick={() => onNavigate('login')}
             className="text-center font-headline text-sm text-primary hover:text-primary-container transition-colors py-2 flex items-center justify-center gap-1 group"
           >

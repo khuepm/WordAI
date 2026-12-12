@@ -1,5 +1,5 @@
 /**
- * Auth Error Mapper — Maps Firebase and Bridge API error codes to localized messages.
+ * Auth Error Mapper — Maps auth provider and Bridge API error codes to localized messages.
  *
  * Provides user-friendly, localized error messages for authentication failures.
  * Uses react-i18next TFunction to resolve translation keys.
@@ -9,27 +9,31 @@
 
 import type { TFunction } from 'i18next';
 import type { BridgeErrorCodeValue } from '../types/auth';
+import type { AuthErrorCode } from '../services/auth/types';
 
 /**
- * Maps a Firebase Auth error code to a localized user-facing message.
+ * Maps a normalized auth provider error code (`AuthErrorCode`) to a localized
+ * user-facing message. Providers translate their own codes before throwing,
+ * so this mapping is the same for every provider.
  *
- * Handles known Firebase error codes and network errors.
  * Falls back to a generic error message for unrecognized codes.
  */
-export function mapFirebaseError(code: string, t: TFunction): string {
+export function mapAuthError(code: AuthErrorCode | string, t: TFunction): string {
   switch (code) {
-    case 'auth/invalid-credential':
+    case 'invalid-credential':
       return t('auth.errors.invalidCredential');
-    case 'auth/user-not-found':
+    case 'user-not-found':
       return t('auth.errors.userNotFound');
-    case 'auth/email-already-in-use':
+    case 'email-already-in-use':
       return t('auth.errors.emailInUse');
-    case 'auth/weak-password':
+    case 'weak-password':
       return t('auth.errors.weakPassword');
-    case 'auth/too-many-requests':
+    case 'too-many-requests':
       return t('auth.errors.tooManyRequests');
-    case 'auth/network-request-failed':
+    case 'network-request-failed':
       return t('auth.errors.networkError');
+    case 'not-configured':
+      return t('auth.errors.notConfigured');
     default:
       return t('auth.errors.generic');
   }
@@ -55,19 +59,19 @@ export function mapBridgeError(code: BridgeErrorCodeValue, t: TFunction): string
 /**
  * Determines if an error is a network error and returns the appropriate message.
  *
- * Checks for Firebase network error codes and TypeError instances with "network"
+ * Checks for the auth provider network error code and TypeError instances with "network"
  * in the message (e.g., fetch failures).
  *
  * Returns the localized network error message if it's a network error,
  * or null if it's not a network error.
  */
 export function mapNetworkError(error: unknown, t: TFunction): string | null {
-  // Firebase network error code
+  // Auth provider network error code
   if (
     error &&
     typeof error === 'object' &&
     'code' in error &&
-    (error as { code: string }).code === 'auth/network-request-failed'
+    (error as { code: string }).code === 'network-request-failed'
   ) {
     return t('auth.errors.networkError');
   }

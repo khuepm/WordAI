@@ -695,6 +695,7 @@
       "emailInUse": "Email này đã được đăng ký.",
       "weakPassword": "Mật khẩu không đủ mạnh. Vui lòng chọn mật khẩu dài hơn.",
       "tooManyRequests": "Quá nhiều lần thử. Vui lòng đợi một lát rồi thử lại.",
+      "notConfigured": "Chưa thể đăng nhập: dịch vụ xác thực chưa được cấu hình.",
       "accountSuspended": "Tài khoản đã bị tạm khóa. Vui lòng liên hệ hỗ trợ.",
       "tokenInvalid": "Phiên đăng nhập không hợp lệ. Vui lòng thử lại.",
       "networkError": "Không thể kết nối. Vui lòng kiểm tra mạng và thử lại.",

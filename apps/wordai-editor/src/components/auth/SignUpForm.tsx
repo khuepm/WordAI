@@ -8,11 +8,11 @@
 
 import { useState, useMemo, useRef, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { firebaseSignUp } from '../../services/firebaseAuthService';
+import { authSignUp } from '../../services/auth';
 import { login, BridgeApiError } from '../../services/authService';
 import { useAuthState } from '../../services/authStore';
 import {
-  mapFirebaseError,
+  mapAuthError,
   mapNetworkError,
   mapBridgeError,
 } from '../../utils/authErrorMapper';
@@ -140,8 +140,8 @@ export function SignUpForm({
       // Race the sign-up flow against the 30s timeout
       await Promise.race([
         (async () => {
-          // Step 1: Firebase sign-up → get idToken (Req 4.7)
-          const idToken = await firebaseSignUp(email, password, displayName.trim());
+          // Step 1: Auth provider sign-up → get idToken (Req 4.7)
+          const idToken = await authSignUp(email, password, displayName.trim());
 
           // Step 2: Exchange token via Bridge API → get AccessContext (Req 4.6)
           const context = await login(idToken);
@@ -177,14 +177,14 @@ export function SignUpForm({
         return;
       }
 
-      // Firebase errors (have a `code` property) — handles email-already-in-use, weak-password
+      // Auth provider errors (have a normalized `code` property) — handles email-already-in-use, weak-password
       if (
         error &&
         typeof error === 'object' &&
         'code' in error &&
         typeof (error as { code: unknown }).code === 'string'
       ) {
-        onError(mapFirebaseError((error as { code: string }).code, t));
+        onError(mapAuthError((error as { code: string }).code, t));
         return;
       }
 
@@ -204,7 +204,7 @@ export function SignUpForm({
   const showConfirmError = touched.confirmPassword && validation.confirmMismatch;
 
   return (
-    <div>
+    <div data-testid="signup-view">
       {/* Error Banner (shared pattern from LoginForm) */}
       {error && (
         <div
@@ -352,6 +352,7 @@ export function SignUpForm({
           {t('auth.signup.hasAccount')}{' '}
           <button
             type="button"
+            data-testid="nav-to-login"
             onClick={() => onNavigate('login')}
             className="text-primary font-bold hover:text-primary-container transition-colors"
           >

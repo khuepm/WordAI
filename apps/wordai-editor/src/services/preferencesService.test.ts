@@ -107,7 +107,7 @@ describe('savePreferences', () => {
           key: 'general.autoSyncInterval',
           oldValue: 30,
           newValue: 15,
-          label: 'Auto Sync Interval',
+          label: 'AuraBrain Sync Interval',
         }),
       })
     );

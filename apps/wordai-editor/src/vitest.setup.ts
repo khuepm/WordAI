@@ -1,32 +1,9 @@
+// Must come first: i18n reads localStorage at import time.
+import './test/localStorageMock';
 import '@testing-library/jest-dom';
 import { vi } from 'vitest';
 // Initialize i18n so components using useTranslation() render real strings in tests
 import './i18n/index';
-
-const localStorageMock = (() => {
-  let store: Record<string, string> = {};
-  return {
-    getItem: vi.fn((key: string) => store[key] ?? null),
-    setItem: vi.fn((key: string, value: string) => {
-      store[key] = String(value);
-    }),
-    removeItem: vi.fn((key: string) => {
-      delete store[key];
-    }),
-    clear: vi.fn(() => {
-      store = {};
-    }),
-  };
-})();
-
-Object.defineProperty(globalThis, 'localStorage', {
-  value: localStorageMock,
-  configurable: true,
-});
-Object.defineProperty(window, 'localStorage', {
-  value: localStorageMock,
-  configurable: true,
-});
 
 // jsdom does not implement scrollIntoView — mock it globally
 window.HTMLElement.prototype.scrollIntoView = vi.fn();

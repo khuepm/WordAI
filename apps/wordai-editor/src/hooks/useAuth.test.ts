@@ -1,5 +1,5 @@
 /**
- * Tests for useAuth — Firebase login/logout flow
+ * Tests for useAuth — auth provider login/logout flow
  * Requirements: 1.1, 1.2, 7.1, 7.2, 7.5, 7.7
  */
 
@@ -8,7 +8,7 @@ import { renderHook, act } from '@testing-library/react';
 import { createElement } from 'react';
 import { useAuth } from './useAuth';
 import { AuthStateProvider } from '../services/authStore';
-import { setFirebaseAuthAdapter, resetFirebaseAuthAdapter } from '../services/firebaseAuth';
+import { setAuthProvider, resetAuthProvider, type AuthProvider } from '../services/auth';
 import * as authService from '../services/authService';
 import type { AccessContext } from '../types/auth';
 
@@ -47,6 +47,18 @@ function buildContext(sessionId = 'session-1'): AccessContext {
   };
 }
 
+function mockProvider(overrides: Partial<AuthProvider> = {}): AuthProvider {
+  return {
+    id: 'mock',
+    signIn: vi.fn().mockResolvedValue('mock-id-token'),
+    signUp: vi.fn().mockResolvedValue('mock-id-token'),
+    resetPassword: vi.fn().mockResolvedValue(undefined),
+    signOut: vi.fn().mockResolvedValue(undefined),
+    getIdToken: vi.fn().mockResolvedValue('mock-id-token'),
+    ...overrides,
+  };
+}
+
 const wrapper = ({ children }: { children: React.ReactNode }) =>
   createElement(AuthStateProvider, null, children);
 
@@ -56,16 +68,12 @@ const wrapper = ({ children }: { children: React.ReactNode }) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
-  // Inject a mock Firebase adapter so tests never touch the real SDK
-  setFirebaseAuthAdapter({
-    signInWithEmailAndPassword: vi.fn().mockResolvedValue('mock-firebase-id-token'),
-    signOut: vi.fn().mockResolvedValue(undefined),
-    getCurrentIdToken: vi.fn().mockResolvedValue('mock-firebase-id-token'),
-  });
+  // Inject a mock auth provider so tests never touch a real SDK
+  setAuthProvider(mockProvider());
 });
 
 afterEach(() => {
-  resetFirebaseAuthAdapter();
+  resetAuthProvider();
   vi.restoreAllMocks();
 });
 
@@ -74,7 +82,7 @@ afterEach(() => {
 // ---------------------------------------------------------------------------
 
 describe('useAuth — signIn', () => {
-  it('calls Firebase signIn then Bridge API login and stores the Access Context (Req 1.1, 1.2)', async () => {
+  it('calls auth provider signIn then Bridge API login and stores the Access Context (Req 1.1, 1.2)', async () => {
     const ctx = buildContext();
     vi.spyOn(authService, 'login').mockResolvedValue(ctx);
 
@@ -84,17 +92,15 @@ describe('useAuth — signIn', () => {
       await result.current.signIn('user@example.com', 'password123');
     });
 
-    expect(authService.login).toHaveBeenCalledWith('mock-firebase-id-token');
+    expect(authService.login).toHaveBeenCalledWith('mock-id-token');
     expect(result.current.isLoading).toBe(false);
     expect(result.current.authError).toBeNull();
   });
 
-  it('sets authError and re-throws when Firebase signIn fails', async () => {
-    setFirebaseAuthAdapter({
-      signInWithEmailAndPassword: vi.fn().mockRejectedValue(new Error('Wrong password')),
-      signOut: vi.fn(),
-      getCurrentIdToken: vi.fn(),
-    });
+  it('sets authError and re-throws when auth provider signIn fails', async () => {
+    setAuthProvider(mockProvider({
+      signIn: vi.fn().mockRejectedValue(new Error('Wrong password')),
+    }));
 
     const { result } = renderHook(() => useAuth(), { wrapper });
 
@@ -138,7 +144,7 @@ describe('useAuth — signIn', () => {
 // ---------------------------------------------------------------------------
 
 describe('useAuth — signOut', () => {
-  it('revokes Bridge API session, calls Firebase signOut, and clears auth state (Req 7.1, 7.2, 7.5, 7.7)', async () => {
+  it('revokes Bridge API session, signs out of the auth provider, and clears auth state (Req 7.1, 7.2, 7.5, 7.7)', async () => {
     const ctx = buildContext('session-abc');
     vi.spyOn(authService, 'login').mockResolvedValue(ctx);
     vi.spyOn(authService, 'logout').mockResolvedValue(undefined);

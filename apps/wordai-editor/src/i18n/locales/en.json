@@ -695,6 +695,7 @@
       "emailInUse": "This email is already registered.",
       "weakPassword": "Password is not strong enough. Please choose a longer password.",
       "tooManyRequests": "Too many attempts. Please wait a moment and try again.",
+      "notConfigured": "Sign-in is not available: the authentication service is not configured.",
       "accountSuspended": "Account has been suspended. Please contact support.",
       "tokenInvalid": "Session is invalid. Please try again.",
       "networkError": "Unable to connect. Please check your network and try again.",

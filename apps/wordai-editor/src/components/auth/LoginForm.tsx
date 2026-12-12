@@ -7,11 +7,11 @@
 
 import { useState, useRef, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { firebaseSignIn } from '../../services/firebaseAuthService';
+import { authSignIn } from '../../services/auth';
 import { login, BridgeApiError } from '../../services/authService';
 import { useAuthState } from '../../services/authStore';
 import {
-  mapFirebaseError,
+  mapAuthError,
   mapNetworkError,
   mapBridgeError,
 } from '../../utils/authErrorMapper';
@@ -84,8 +84,8 @@ export function LoginForm({
       // Race the login flow against the 30s timeout
       await Promise.race([
         (async () => {
-          // Step 1: Firebase sign-in → get idToken (Req 2.5)
-          const idToken = await firebaseSignIn(email, password);
+          // Step 1: Auth provider sign-in → get idToken (Req 2.5)
+          const idToken = await authSignIn(email, password);
 
           // Step 2: Exchange token via Bridge API → get AccessContext (Req 2.5)
           const context = await login(idToken);
@@ -118,14 +118,14 @@ export function LoginForm({
         return;
       }
 
-      // Firebase errors (have a `code` property)
+      // Auth provider errors (have a normalized `code` property)
       if (
         error &&
         typeof error === 'object' &&
         'code' in error &&
         typeof (error as { code: unknown }).code === 'string'
       ) {
-        onError(mapFirebaseError((error as { code: string }).code, t));
+        onError(mapAuthError((error as { code: string }).code, t));
         return;
       }
 
@@ -142,7 +142,7 @@ export function LoginForm({
   };
 
   return (
-    <div>
+    <div data-testid="login-view">
       {/* Heading — Req 2.1 */}
       <h2
         id="auth-modal-heading"
@@ -192,6 +192,7 @@ export function LoginForm({
               </label>
               <button
                 type="button"
+                data-testid="nav-to-forgot-password"
                 onClick={() => onNavigate('forgot-password')}
                 className="font-headline text-xs text-primary hover:text-primary-container transition-colors font-medium"
               >
@@ -237,6 +238,7 @@ export function LoginForm({
           {t('auth.login.noAccount')}{' '}
           <button
             type="button"
+            data-testid="nav-to-signup"
             onClick={() => onNavigate('signup')}
             className="text-primary font-bold hover:text-primary-container transition-colors"
           >

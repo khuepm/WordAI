@@ -8,8 +8,8 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import { ForgotPasswordForm, type ForgotPasswordFormProps } from './ForgotPasswordForm';
 
 // Mock dependencies
-vi.mock('../../services/firebaseAuthService', () => ({
-  firebaseResetPassword: vi.fn(),
+vi.mock('../../services/auth', () => ({
+  authResetPassword: vi.fn(),
 }));
 
 vi.mock('react-i18next', () => ({
@@ -18,9 +18,9 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
-import { firebaseResetPassword } from '../../services/firebaseAuthService';
+import { authResetPassword } from '../../services/auth';
 
-const mockFirebaseResetPassword = firebaseResetPassword as ReturnType<typeof vi.fn>;
+const mockAuthResetPassword = authResetPassword as ReturnType<typeof vi.fn>;
 
 function renderForgotPasswordForm(overrides: Partial<ForgotPasswordFormProps> = {}) {
   const defaultProps: ForgotPasswordFormProps = {
@@ -44,26 +44,26 @@ describe('ForgotPasswordForm — submission validation (Req 5.7)', () => {
     const onError = vi.fn();
     renderForgotPasswordForm({ email: '', onError });
 
-    const submitButton = screen.getByRole('button', { name: /gửi email khôi phục/i });
+    const submitButton = screen.getByRole('button', { name: /auth\.forgotPassword\.submit/ });
     await act(async () => {
       fireEvent.click(submitButton);
     });
 
     expect(onError).toHaveBeenCalledWith('auth.errors.emailRequired');
-    expect(mockFirebaseResetPassword).not.toHaveBeenCalled();
+    expect(mockAuthResetPassword).not.toHaveBeenCalled();
   });
 
   it('shows error when email is only whitespace on submit', async () => {
     const onError = vi.fn();
     renderForgotPasswordForm({ email: '   ', onError });
 
-    const submitButton = screen.getByRole('button', { name: /gửi email khôi phục/i });
+    const submitButton = screen.getByRole('button', { name: /auth\.forgotPassword\.submit/ });
     await act(async () => {
       fireEvent.click(submitButton);
     });
 
     expect(onError).toHaveBeenCalledWith('auth.errors.emailRequired');
-    expect(mockFirebaseResetPassword).not.toHaveBeenCalled();
+    expect(mockAuthResetPassword).not.toHaveBeenCalled();
   });
 });
 
@@ -72,8 +72,8 @@ describe('ForgotPasswordForm — successful submission (Req 5.6)', () => {
     vi.clearAllMocks();
   });
 
-  it('calls firebaseResetPassword and navigates to reset-success on success', async () => {
-    mockFirebaseResetPassword.mockResolvedValue(undefined);
+  it('calls authResetPassword and navigates to reset-success on success', async () => {
+    mockAuthResetPassword.mockResolvedValue(undefined);
     const onNavigate = vi.fn();
     const setIsSubmitting = vi.fn();
 
@@ -83,28 +83,28 @@ describe('ForgotPasswordForm — successful submission (Req 5.6)', () => {
       setIsSubmitting,
     });
 
-    const submitButton = screen.getByRole('button', { name: /gửi email khôi phục/i });
+    const submitButton = screen.getByRole('button', { name: /auth\.forgotPassword\.submit/ });
     await act(async () => {
       fireEvent.click(submitButton);
     });
 
-    expect(mockFirebaseResetPassword).toHaveBeenCalledWith('user@example.com');
+    expect(mockAuthResetPassword).toHaveBeenCalledWith('user@example.com');
     expect(onNavigate).toHaveBeenCalledWith('reset-success');
     expect(setIsSubmitting).toHaveBeenCalledWith(true);
     expect(setIsSubmitting).toHaveBeenCalledWith(false);
   });
 
-  it('trims email before calling firebaseResetPassword', async () => {
-    mockFirebaseResetPassword.mockResolvedValue(undefined);
+  it('trims email before calling authResetPassword', async () => {
+    mockAuthResetPassword.mockResolvedValue(undefined);
 
     renderForgotPasswordForm({ email: '  user@example.com  ' });
 
-    const submitButton = screen.getByRole('button', { name: /gửi email khôi phục/i });
+    const submitButton = screen.getByRole('button', { name: /auth\.forgotPassword\.submit/ });
     await act(async () => {
       fireEvent.click(submitButton);
     });
 
-    expect(mockFirebaseResetPassword).toHaveBeenCalledWith('user@example.com');
+    expect(mockAuthResetPassword).toHaveBeenCalledWith('user@example.com');
   });
 });
 
@@ -113,8 +113,8 @@ describe('ForgotPasswordForm — error handling', () => {
     vi.clearAllMocks();
   });
 
-  it('shows mapped Firebase error on failure', async () => {
-    mockFirebaseResetPassword.mockRejectedValue({ code: 'auth/user-not-found' });
+  it('shows mapped auth provider error on failure', async () => {
+    mockAuthResetPassword.mockRejectedValue({ code: 'user-not-found' });
     const onError = vi.fn();
     const onNavigate = vi.fn();
 
@@ -124,7 +124,7 @@ describe('ForgotPasswordForm — error handling', () => {
       onNavigate,
     });
 
-    const submitButton = screen.getByRole('button', { name: /gửi email khôi phục/i });
+    const submitButton = screen.getByRole('button', { name: /auth\.forgotPassword\.submit/ });
     await act(async () => {
       fireEvent.click(submitButton);
     });
@@ -134,7 +134,7 @@ describe('ForgotPasswordForm — error handling', () => {
   });
 
   it('shows network error message on network failure', async () => {
-    mockFirebaseResetPassword.mockRejectedValue({ code: 'auth/network-request-failed' });
+    mockAuthResetPassword.mockRejectedValue({ code: 'network-request-failed' });
     const onError = vi.fn();
 
     renderForgotPasswordForm({
@@ -142,7 +142,7 @@ describe('ForgotPasswordForm — error handling', () => {
       onError,
     });
 
-    const submitButton = screen.getByRole('button', { name: /gửi email khôi phục/i });
+    const submitButton = screen.getByRole('button', { name: /auth\.forgotPassword\.submit/ });
     await act(async () => {
       fireEvent.click(submitButton);
     });
@@ -151,7 +151,7 @@ describe('ForgotPasswordForm — error handling', () => {
   });
 
   it('shows generic error for unknown errors', async () => {
-    mockFirebaseResetPassword.mockRejectedValue(new Error('Something unexpected'));
+    mockAuthResetPassword.mockRejectedValue(new Error('Something unexpected'));
     const onError = vi.fn();
 
     renderForgotPasswordForm({
@@ -159,7 +159,7 @@ describe('ForgotPasswordForm — error handling', () => {
       onError,
     });
 
-    const submitButton = screen.getByRole('button', { name: /gửi email khôi phục/i });
+    const submitButton = screen.getByRole('button', { name: /auth\.forgotPassword\.submit/ });
     await act(async () => {
       fireEvent.click(submitButton);
     });
@@ -168,7 +168,7 @@ describe('ForgotPasswordForm — error handling', () => {
   });
 
   it('sets isSubmitting false after error', async () => {
-    mockFirebaseResetPassword.mockRejectedValue({ code: 'auth/too-many-requests' });
+    mockAuthResetPassword.mockRejectedValue({ code: 'too-many-requests' });
     const setIsSubmitting = vi.fn();
 
     renderForgotPasswordForm({
@@ -176,7 +176,7 @@ describe('ForgotPasswordForm — error handling', () => {
       setIsSubmitting,
     });
 
-    const submitButton = screen.getByRole('button', { name: /gửi email khôi phục/i });
+    const submitButton = screen.getByRole('button', { name: /auth\.forgotPassword\.submit/ });
     await act(async () => {
       fireEvent.click(submitButton);
     });
@@ -205,7 +205,7 @@ describe('ForgotPasswordForm — error banner display', () => {
     const clearError = vi.fn();
     renderForgotPasswordForm({ error: 'Some error', clearError });
 
-    const emailInput = screen.getByLabelText(/email liên kết/i);
+    const emailInput = screen.getByLabelText('auth.forgotPassword.emailLabel');
     fireEvent.change(emailInput, { target: { value: 'new@email.com' } });
 
     expect(clearError).toHaveBeenCalled();

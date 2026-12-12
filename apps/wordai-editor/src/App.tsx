@@ -596,7 +596,7 @@ function App() {
    * Flow:
    * 1. Show spinner on Sign Out button, disable menu items (Req 11.4)
    * 2. Call authService.logout(sessionId) to revoke session (Req 11.1)
-   * 3. Call firebaseSignOut() (Req 11.1)
+   * 3. Sign out of the auth provider (Req 11.1)
    * 4. Call clearAuth() on store (Req 11.2)
    * 5. Call resetCloudSettingsToDefaults() (Req 11.6)
    * 6. Close menu, transition avatar to guest state (Req 11.5)
@@ -607,7 +607,7 @@ function App() {
     try {
       // Steps 1-4: useAuth().signOut() handles:
       //   - authService.logout(sessionId) → revoke session + clear cache
-      //   - firebaseSignOut()
+      //   - authSignOut() on the auth provider
       //   - clearAuth() on store
       // It also handles network errors gracefully (still clears local state)
       await signOut();

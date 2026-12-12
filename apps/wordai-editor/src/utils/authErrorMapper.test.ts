@@ -5,50 +5,55 @@
  */
 
 import { describe, it, expect, vi } from 'vitest';
-import { mapFirebaseError, mapBridgeError, mapNetworkError } from './authErrorMapper';
+import { mapAuthError, mapBridgeError, mapNetworkError } from './authErrorMapper';
 import type { TFunction } from 'i18next';
 
 // Simple mock t function that returns the key as-is
 const t = vi.fn((key: string) => key) as unknown as TFunction;
 
-describe('mapFirebaseError', () => {
-  it('maps auth/invalid-credential to invalidCredential message', () => {
-    const result = mapFirebaseError('auth/invalid-credential', t);
+describe('mapAuthError', () => {
+  it('maps invalid-credential to invalidCredential message', () => {
+    const result = mapAuthError('invalid-credential', t);
     expect(result).toBe('auth.errors.invalidCredential');
   });
 
-  it('maps auth/user-not-found to userNotFound message', () => {
-    const result = mapFirebaseError('auth/user-not-found', t);
+  it('maps user-not-found to userNotFound message', () => {
+    const result = mapAuthError('user-not-found', t);
     expect(result).toBe('auth.errors.userNotFound');
   });
 
-  it('maps auth/email-already-in-use to emailInUse message', () => {
-    const result = mapFirebaseError('auth/email-already-in-use', t);
+  it('maps email-already-in-use to emailInUse message', () => {
+    const result = mapAuthError('email-already-in-use', t);
     expect(result).toBe('auth.errors.emailInUse');
   });
 
-  it('maps auth/weak-password to weakPassword message', () => {
-    const result = mapFirebaseError('auth/weak-password', t);
+  it('maps weak-password to weakPassword message', () => {
+    const result = mapAuthError('weak-password', t);
     expect(result).toBe('auth.errors.weakPassword');
   });
 
-  it('maps auth/too-many-requests to tooManyRequests message', () => {
-    const result = mapFirebaseError('auth/too-many-requests', t);
+  it('maps too-many-requests to tooManyRequests message', () => {
+    const result = mapAuthError('too-many-requests', t);
     expect(result).toBe('auth.errors.tooManyRequests');
   });
 
-  it('maps auth/network-request-failed to networkError message', () => {
-    const result = mapFirebaseError('auth/network-request-failed', t);
+  it('maps network-request-failed to networkError message', () => {
+    const result = mapAuthError('network-request-failed', t);
     expect(result).toBe('auth.errors.networkError');
   });
 
+  it('maps not-configured to notConfigured message', () => {
+    const result = mapAuthError('not-configured', t);
+    expect(result).toBe('auth.errors.notConfigured');
+  });
+
   it('maps unknown error codes to generic message', () => {
-    const result = mapFirebaseError('auth/unknown-error', t);
+    const result = mapAuthError('unknown-error', t);
     expect(result).toBe('auth.errors.generic');
   });
 
   it('maps empty string to generic message', () => {
-    const result = mapFirebaseError('', t);
+    const result = mapAuthError('', t);
     expect(result).toBe('auth.errors.generic');
   });
 });
@@ -76,8 +81,8 @@ describe('mapBridgeError', () => {
 });
 
 describe('mapNetworkError', () => {
-  it('detects Firebase network error by code', () => {
-    const error = { code: 'auth/network-request-failed', message: 'Network error' };
+  it('detects auth provider network error by code', () => {
+    const error = { code: 'network-request-failed', message: 'Network error' };
     const result = mapNetworkError(error, t);
     expect(result).toBe('auth.errors.networkError');
   });

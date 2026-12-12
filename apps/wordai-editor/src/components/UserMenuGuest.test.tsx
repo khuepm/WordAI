@@ -7,11 +7,14 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { UserMenuGuest, type UserMenuGuestProps } from './UserMenuGuest';
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (_key: string, opts?: { defaultValue?: string }) => opts?.defaultValue ?? _key,
-  }),
-}));
+// Uses the real i18n set up in vitest.setup.ts (English), so text assertions
+// check the strings users actually see.
+
+/** Inline style attribute, for values jsdom does not parse (e.g. var()). */
+const styleAttr = (el: Element) => el.getAttribute('style') ?? '';
+
+const GUEST_BANNER =
+  'Sign in to sync your theme, typography, and unlock powerful AI models across all devices.';
 
 function renderMenu(overrides: Partial<UserMenuGuestProps> = {}) {
   const defaultProps: UserMenuGuestProps = {
@@ -26,23 +29,21 @@ describe('UserMenuGuest', () => {
     it('renders with correct popover styling classes', () => {
       renderMenu();
       const container = screen.getByTestId('user-menu-guest');
-      expect(container).toHaveClass('w-[340px]');
-      expect(container).toHaveClass('bg-surface-container-lowest/80');
-      expect(container).toHaveClass('backdrop-blur-[20px]');
-      expect(container).toHaveClass('rounded-[1.25rem]');
-      expect(container).toHaveClass('border');
-      expect(container).toHaveClass('border-outline-variant/15');
+      expect(container.style.width).toBe('340px');
+      expect(container.style.backgroundColor).toBe('rgba(255, 255, 255, 0.8)');
+      expect(container.style.borderRadius).toBe('1.25rem');
+      expect(container.style.border).toContain('rgba(199, 196, 215, 0.15)');
+      expect(container.style.boxShadow).toContain('rgba(25, 28, 29, 0.06)');
     });
   });
 
   describe('Info banner (Req 8.3)', () => {
     it('renders info banner with correct styling', () => {
-      const { container } = renderMenu();
-      const banner = container.querySelector('.bg-primary\\/5');
-      expect(banner).toBeInTheDocument();
-      expect(banner).toHaveClass('p-6');
-      expect(banner).toHaveClass('border-b');
-      expect(banner).toHaveClass('border-outline-variant/10');
+      renderMenu();
+      const banner = screen.getByText(GUEST_BANNER).parentElement!.parentElement as HTMLElement;
+      expect(banner.style.padding).toBe('1.5rem');
+      expect(banner.style.backgroundColor).toBe('rgba(67, 67, 213, 0.05)');
+      expect(banner.style.borderBottom).toContain('rgba(199, 196, 215, 0.1)');
     });
 
     it('renders auto_awesome icon in circular container', () => {
@@ -52,22 +53,16 @@ describe('UserMenuGuest', () => {
 
     it('renders value proposition text', () => {
       renderMenu();
-      expect(
-        screen.getByText(
-          'Sign in to sync your theme, typography, and unlock powerful AI models across all devices.'
-        )
-      ).toBeInTheDocument();
+      expect(screen.getByText(GUEST_BANNER)).toBeInTheDocument();
     });
 
     it('renders value proposition text with correct styling', () => {
       renderMenu();
-      const text = screen.getByText(
-        'Sign in to sync your theme, typography, and unlock powerful AI models across all devices.'
-      );
-      expect(text).toHaveClass('text-[0.9rem]');
-      expect(text).toHaveClass('font-medium');
-      expect(text).toHaveClass('leading-[1.6]');
-      expect(text).toHaveClass('text-on-surface-variant');
+      const text = screen.getByText(GUEST_BANNER);
+      expect(text.style.fontSize).toBe('0.9rem');
+      expect(text.style.fontWeight).toBe('500');
+      expect(text.style.lineHeight).toBe('1.6');
+      expect(styleAttr(text)).toContain('--md-sys-color-on-surface-variant');
     });
   });
 
@@ -81,15 +76,14 @@ describe('UserMenuGuest', () => {
     it('has correct styling classes', () => {
       renderMenu();
       const btn = screen.getByTestId('user-menu-signin-button');
-      expect(btn).toHaveClass('w-full');
-      expect(btn).toHaveClass('bg-primary');
-      expect(btn).toHaveClass('text-on-primary');
-      expect(btn).toHaveClass('py-[0.875rem]');
-      expect(btn).toHaveClass('px-5');
-      expect(btn).toHaveClass('rounded-[0.75rem]');
-      expect(btn).toHaveClass('font-semibold');
-      expect(btn).toHaveClass('text-[0.95rem]');
-      expect(btn).toHaveClass('tracking-wide');
+      expect(btn.style.width).toBe('100%');
+      expect(btn.style.padding).toBe('0.875rem 1.25rem');
+      expect(btn.style.borderRadius).toBe('0.75rem');
+      expect(btn.style.fontWeight).toBe('600');
+      expect(btn.style.fontSize).toBe('0.95rem');
+      expect(btn.style.letterSpacing).toBe('0.025em');
+      expect(styleAttr(btn)).toContain('--md-sys-color-primary');
+      expect(styleAttr(btn)).toContain('--md-sys-color-on-primary');
     });
 
     it('renders arrow_right_alt icon', () => {
@@ -122,11 +116,11 @@ describe('UserMenuGuest', () => {
       const onExploreFeatures = vi.fn();
       renderMenu({ onExploreFeatures });
       const link = screen.getByTestId('user-menu-explore-button');
-      expect(link).toHaveClass('text-[0.8rem]');
-      expect(link).toHaveClass('font-medium');
-      expect(link).toHaveClass('text-outline');
-      expect(link).toHaveClass('uppercase');
-      expect(link).toHaveClass('tracking-[0.05em]');
+      expect(link.style.fontSize).toBe('0.8rem');
+      expect(link.style.fontWeight).toBe('500');
+      expect(link.style.textTransform).toBe('uppercase');
+      expect(link.style.letterSpacing).toBe('0.05em');
+      expect(styleAttr(link)).toContain('--md-sys-color-outline');
     });
 
     it('calls onExploreFeatures when clicked', () => {

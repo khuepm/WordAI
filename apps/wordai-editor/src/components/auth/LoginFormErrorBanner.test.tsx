@@ -8,8 +8,8 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { LoginForm, type LoginFormProps } from './LoginForm';
 
 // Mock dependencies
-vi.mock('../../services/firebaseAuthService', () => ({
-  firebaseSignIn: vi.fn(),
+vi.mock('../../services/auth', () => ({
+  authSignIn: vi.fn(),
 }));
 
 vi.mock('../../services/authService', () => ({
@@ -81,7 +81,7 @@ describe('LoginForm — error banner (Req 3.1, 3.2, 3.8)', () => {
     renderLoginForm({ error: 'Some error' });
 
     const banner = screen.getByTestId('login-error-banner');
-    const icon = banner.querySelector('.material-symbols-rounded');
+    const icon = banner.querySelector('.material-symbols-outlined');
     expect(icon).toBeInTheDocument();
     expect(icon).toHaveTextContent('error');
     expect(icon).toHaveClass('filled');

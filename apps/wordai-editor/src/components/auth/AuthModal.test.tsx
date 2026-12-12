@@ -6,6 +6,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { AuthModal } from './AuthModal';
+import { AuthStateProvider } from '../../services/authStore';
+import i18n from '../../i18n';
 
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn() }));
 
@@ -16,13 +18,27 @@ const defaultProps = {
 
 function renderModal(overrides: Partial<React.ComponentProps<typeof AuthModal>> = {}) {
   const props = { ...defaultProps, onClose: vi.fn(), ...overrides };
-  const result = render(<AuthModal {...props} />);
+  // The real forms read auth state, which main.tsx provides app-wide.
+  const result = render(<AuthModal {...props} />, { wrapper: AuthStateProvider });
   return { ...result, props };
 }
 
 beforeEach(() => {
   vi.useFakeTimers();
 });
+
+/** The view content animates with inline styles: visible vs. exiting. */
+function expectViewVisible(el: HTMLElement) {
+  expect(el.style.opacity).toBe('1');
+  expect(el.style.transform).toBe('scale(1)');
+  expect(el.style.transition).toContain('0.2s ease-out');
+}
+
+function expectViewExiting(el: HTMLElement) {
+  expect(el.style.opacity).toBe('0');
+  expect(el.style.transform).toBe('scale(0.95)');
+  expect(el.style.transition).toContain('0.15s ease-in');
+}
 
 afterEach(() => {
   vi.useRealTimers();
@@ -78,7 +94,7 @@ describe('Renders modal when isOpen is true', () => {
   it('renders default login view when no children', () => {
     renderModal();
     expect(screen.getByTestId('login-view')).toBeInTheDocument();
-    expect(screen.getByText('Đăng nhập')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: i18n.t('auth.login.title') })).toBeInTheDocument();
   });
 });
 
@@ -183,11 +199,7 @@ describe('View navigation transitions (Req 9.1)', () => {
     fireEvent.click(screen.getByTestId('nav-to-signup'));
 
     // During exit animation, view content should have exit classes
-    const viewContent = screen.getByTestId('auth-modal-view-content');
-    expect(viewContent.className).toContain('opacity-0');
-    expect(viewContent.className).toContain('scale-95');
-    expect(viewContent.className).toContain('duration-150');
-    expect(viewContent.className).toContain('ease-in');
+    expectViewExiting(screen.getByTestId('auth-modal-view-content'));
 
     // After 150ms exit animation, view switches
     act(() => {
@@ -203,11 +215,7 @@ describe('View navigation transitions (Req 9.1)', () => {
     expect(screen.getByTestId('signup-view')).toBeInTheDocument();
     expect(screen.queryByTestId('login-view')).not.toBeInTheDocument();
 
-    const updatedViewContent = screen.getByTestId('auth-modal-view-content');
-    expect(updatedViewContent.className).toContain('opacity-100');
-    expect(updatedViewContent.className).toContain('scale-100');
-    expect(updatedViewContent.className).toContain('duration-200');
-    expect(updatedViewContent.className).toContain('ease-out');
+    expectViewVisible(screen.getByTestId('auth-modal-view-content'));
   });
 
   it('navigates from login to forgot-password', async () => {
@@ -248,7 +256,7 @@ describe('View navigation transitions (Req 9.1)', () => {
 
     // Try to navigate to login (already on login)
     // There's no button for this in login view, so we verify the view stays
-    expect(viewContent.className).toContain('opacity-100');
+    expect(viewContent.style.opacity).toBe('1');
     expect(screen.getByTestId('login-view')).toBeInTheDocument();
   });
 });
@@ -259,24 +267,14 @@ describe('View navigation transitions (Req 9.1)', () => {
 describe('Transition animation classes (Req 9.1)', () => {
   it('applies visible state classes initially', () => {
     renderModal();
-    const viewContent = screen.getByTestId('auth-modal-view-content');
-    expect(viewContent.className).toContain('opacity-100');
-    expect(viewContent.className).toContain('scale-100');
-    expect(viewContent.className).toContain('transition-all');
-    expect(viewContent.className).toContain('duration-200');
-    expect(viewContent.className).toContain('ease-out');
+    expectViewVisible(screen.getByTestId('auth-modal-view-content'));
   });
 
   it('applies exit animation classes during transition out', () => {
     renderModal();
     fireEvent.click(screen.getByTestId('nav-to-signup'));
 
-    const viewContent = screen.getByTestId('auth-modal-view-content');
-    expect(viewContent.className).toContain('opacity-0');
-    expect(viewContent.className).toContain('scale-95');
-    expect(viewContent.className).toContain('transition-all');
-    expect(viewContent.className).toContain('duration-150');
-    expect(viewContent.className).toContain('ease-in');
+    expectViewExiting(screen.getByTestId('auth-modal-view-content'));
   });
 });
 
@@ -284,10 +282,72 @@ describe('Transition animation classes (Req 9.1)', () => {
 // Container height animation (Req 9.6)
 // ---------------------------------------------------------------------------
 describe('Container height animation (Req 9.6)', () => {
-  it('applies height transition style to container', () => {
+  // jsdom has no layout or ResizeObserver: stub both so the test controls the
+  // measured content height and when a resize is reported.
+  let contentHeight = 0;
+  let resizeCallbacks: Array<() => void> = [];
+  const originalResizeObserver = globalThis.ResizeObserver;
+  const offsetHeightDescriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight');
+
+  beforeEach(() => {
+    contentHeight = 320;
+    resizeCallbacks = [];
+    globalThis.ResizeObserver = class {
+      constructor(private callback: () => void) {}
+      observe() {
+        resizeCallbacks.push(this.callback);
+      }
+      unobserve() {}
+      disconnect() {
+        resizeCallbacks = resizeCallbacks.filter((cb) => cb !== this.callback);
+      }
+    } as unknown as typeof ResizeObserver;
+    Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+      configurable: true,
+      get() {
+        return contentHeight;
+      },
+    });
+  });
+
+  afterEach(() => {
+    globalThis.ResizeObserver = originalResizeObserver;
+    if (offsetHeightDescriptor) {
+      Object.defineProperty(HTMLElement.prototype, 'offsetHeight', offsetHeightDescriptor);
+    }
+  });
+
+  it('sizes the container to the content and animates height changes', () => {
     renderModal();
     const container = screen.getByTestId('auth-modal-container');
-    expect(container.style.transition).toBe('height 200ms ease-out');
+
+    expect(container.style.height).toBe('320px');
+    expect(container.style.transition).toContain('height 200ms ease-out');
+  });
+
+  it('follows content size changes within a view (e.g. an error banner)', () => {
+    renderModal();
+    const container = screen.getByTestId('auth-modal-container');
+
+    contentHeight = 400;
+    act(() => resizeCallbacks.forEach((cb) => cb()));
+
+    expect(container.style.height).toBe('400px');
+  });
+
+  it('stops observing when the modal closes', () => {
+    const { rerender } = render(<AuthModal isOpen onClose={vi.fn()} />, { wrapper: AuthStateProvider });
+    expect(resizeCallbacks).toHaveLength(1);
+
+    rerender(<AuthModal isOpen={false} onClose={vi.fn()} />);
+    expect(resizeCallbacks).toHaveLength(0);
+  });
+
+  it('falls back to auto height when nothing has been measured', () => {
+    contentHeight = 0;
+    renderModal();
+
+    expect(screen.getByTestId('auth-modal-container').style.height).toBe('auto');
   });
 });
 
@@ -305,14 +365,18 @@ describe('Error clearing on view switch (Req 9.2)', () => {
 // View content rendering for each view
 // ---------------------------------------------------------------------------
 describe('View content rendering', () => {
-  it('renders login placeholder content', () => {
+  it('renders the real login form with email and password fields', () => {
     renderModal({ initialView: 'login' });
-    expect(screen.getByText('Login placeholder')).toBeInTheDocument();
+    const view = screen.getByTestId('login-view');
+    expect(view.querySelector('input[type="email"]')).not.toBeNull();
+    expect(view.querySelector('input[type="password"]')).not.toBeNull();
   });
 
-  it('renders signup placeholder content', () => {
+  it('renders the real signup form with name, email and two password fields', () => {
     renderModal({ initialView: 'signup' });
-    expect(screen.getByText('Signup placeholder')).toBeInTheDocument();
+    const view = screen.getByTestId('signup-view');
+    expect(view.querySelector('input[type="email"]')).not.toBeNull();
+    expect(view.querySelectorAll('input[type="password"]')).toHaveLength(2);
   });
 
   it('renders navigation buttons in login view', () => {

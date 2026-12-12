@@ -16,6 +16,9 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
+/** Inline style attribute, for values jsdom does not parse (e.g. var(), animation). */
+const styleAttr = (el: Element) => el.getAttribute('style') ?? '';
+
 function renderMenu(overrides: Partial<UserMenuAuthenticatedProps> = {}) {
   const defaultProps: UserMenuAuthenticatedProps = {
     user: {
@@ -33,9 +36,10 @@ describe('UserMenuAuthenticated', () => {
     it('renders with correct popover styling classes', () => {
       renderMenu();
       const container = screen.getByTestId('user-menu-authenticated');
-      expect(container).toHaveClass('bg-surface-container-lowest/80');
-      expect(container).toHaveClass('backdrop-blur-[20px]');
-      expect(container).toHaveClass('rounded-xl');
+      expect(container.style.width).toBe('320px');
+      expect(container.style.backgroundColor).toBe('rgba(255, 255, 255, 0.8)');
+      expect(container.style.borderRadius).toBe('0.75rem');
+      expect(container.style.overflow).toBe('hidden');
     });
   });
 
@@ -87,16 +91,23 @@ describe('UserMenuAuthenticated', () => {
 
     it('renders online indicator', () => {
       const { container } = renderMenu();
-      const indicator = container.querySelector('.bg-\\[\\#10b981\\]');
-      expect(indicator).toBeInTheDocument();
+      const indicator = Array.from(container.querySelectorAll<HTMLElement>('div')).find(
+        (el) => el.style.backgroundColor === 'rgb(16, 185, 129)',
+      );
+      expect(indicator).toBeDefined();
+      expect(indicator!.style.borderRadius).toBe('50%');
     });
   });
 
   describe('Tonal dividers (Req 7.3)', () => {
     it('renders tonal dividers with correct classes', () => {
-      const { container } = renderMenu();
-      const dividers = container.querySelectorAll('.h-2.bg-surface-container-low');
+      renderMenu();
+      const container = screen.getByTestId('user-menu-authenticated');
+      const dividers = Array.from(container.children).filter(
+        (el) => (el as HTMLElement).style.height === '8px',
+      );
       expect(dividers.length).toBe(2);
+      dividers.forEach((d) => expect(styleAttr(d)).toContain('--md-sys-color-surface-container-low'));
     });
   });
 
@@ -132,7 +143,7 @@ describe('UserMenuAuthenticated', () => {
     it('has error text color styling', () => {
       renderMenu();
       const btn = screen.getByTestId('user-menu-signout-button');
-      expect(btn).toHaveClass('text-error');
+      expect(styleAttr(btn)).toContain('color: var(--md-sys-color-error');
     });
   });
 
@@ -141,8 +152,8 @@ describe('UserMenuAuthenticated', () => {
       renderMenu({ isSigningOut: true });
       const spinner = screen.getByText('progress_activity');
       expect(spinner).toBeInTheDocument();
-      expect(spinner).toHaveClass('animate-spin');
-      expect(spinner).toHaveClass('text-error');
+      expect(styleAttr(spinner)).toContain('spin 1s linear infinite');
+      expect(styleAttr(spinner)).toContain('--md-sys-color-error');
     });
 
     it('hides logout icon when isSigningOut is true', () => {
@@ -154,18 +165,22 @@ describe('UserMenuAuthenticated', () => {
       renderMenu({ isSigningOut: true });
       const profileBtn = screen.getByTestId('user-menu-profile-button');
       const libraryBtn = screen.getByTestId('user-menu-library-button');
-      expect(profileBtn).toHaveClass('pointer-events-none');
-      expect(profileBtn).toHaveClass('opacity-50');
-      expect(libraryBtn).toHaveClass('pointer-events-none');
-      expect(libraryBtn).toHaveClass('opacity-50');
+      expect(profileBtn.style.pointerEvents).toBe('none');
+      expect(profileBtn.style.opacity).toBe('0.5');
+      expect(libraryBtn.style.pointerEvents).toBe('none');
+      expect(libraryBtn.style.opacity).toBe('0.5');
+      expect(screen.getByTestId('user-menu-signout-button')).toBeDisabled();
     });
 
     it('does not disable items when isSigningOut is false', () => {
       renderMenu({ isSigningOut: false });
       const profileBtn = screen.getByTestId('user-menu-profile-button');
       const libraryBtn = screen.getByTestId('user-menu-library-button');
-      expect(profileBtn).not.toHaveClass('pointer-events-none');
-      expect(libraryBtn).not.toHaveClass('pointer-events-none');
+      expect(profileBtn.style.pointerEvents).toBe('auto');
+      expect(profileBtn.style.opacity).toBe('1');
+      expect(libraryBtn.style.pointerEvents).toBe('auto');
+      expect(libraryBtn.style.opacity).toBe('1');
+      expect(screen.getByTestId('user-menu-signout-button')).not.toBeDisabled();
     });
   });
 });

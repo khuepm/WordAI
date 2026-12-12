@@ -8,8 +8,8 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import { LoginForm, type LoginFormProps } from './LoginForm';
 
 // Mock dependencies
-vi.mock('../../services/firebaseAuthService', () => ({
-  firebaseSignIn: vi.fn(),
+vi.mock('../../services/auth', () => ({
+  authSignIn: vi.fn(),
 }));
 
 vi.mock('../../services/authService', () => ({
@@ -35,10 +35,10 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
-import { firebaseSignIn } from '../../services/firebaseAuthService';
+import { authSignIn } from '../../services/auth';
 import { login } from '../../services/authService';
 
-const mockFirebaseSignIn = firebaseSignIn as ReturnType<typeof vi.fn>;
+const mockAuthSignIn = authSignIn as ReturnType<typeof vi.fn>;
 const mockLogin = login as ReturnType<typeof vi.fn>;
 
 function renderLoginForm(overrides: Partial<LoginFormProps> = {}) {
@@ -63,7 +63,7 @@ describe('LoginForm — loading state (Req 10.1, 10.2)', () => {
     expect(spinner).toBeInTheDocument();
     expect(spinner).toHaveClass('animate-spin');
     expect(spinner).toHaveClass('text-on-primary');
-    expect(spinner).toHaveClass('material-symbols-rounded');
+    expect(spinner).toHaveClass('material-symbols-outlined');
   });
 
   it('does not show spinner when isSubmitting is false', () => {
@@ -122,8 +122,8 @@ describe('LoginForm — 30-second timeout (Req 10.4)', () => {
   });
 
   it('shows timeout error after 30 seconds (Req 10.4)', async () => {
-    // Make firebaseSignIn hang forever
-    mockFirebaseSignIn.mockImplementation(
+    // Make authSignIn hang forever
+    mockAuthSignIn.mockImplementation(
       () => new Promise(() => { }) // never resolves
     );
 
@@ -162,7 +162,7 @@ describe('LoginForm — 30-second timeout (Req 10.4)', () => {
   });
 
   it('clears timeout on successful login (Req 10.5)', async () => {
-    mockFirebaseSignIn.mockResolvedValue('mock-token');
+    mockAuthSignIn.mockResolvedValue('mock-token');
     mockLogin.mockResolvedValue({ userId: '123', roles: [] });
 
     const onError = vi.fn();
@@ -202,7 +202,7 @@ describe('LoginForm — 30-second timeout (Req 10.4)', () => {
   });
 
   it('calls setIsSubmitting(true) on submit and setIsSubmitting(false) after completion', async () => {
-    mockFirebaseSignIn.mockResolvedValue('mock-token');
+    mockAuthSignIn.mockResolvedValue('mock-token');
     mockLogin.mockResolvedValue({ userId: '123', roles: [] });
 
     const setIsSubmitting = vi.fn();
