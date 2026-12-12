@@ -7,7 +7,7 @@
 - [`README.md`](./README.md) — overview (file này)
 - [`naming.md`](./naming.md) — bảng thuật ngữ chính thức của feature
 - [`ux-spec.md`](./ux-spec.md) — hành vi UI, layout, keyboard, edge cases
-- [`technical-design.md`](./technical-design.md) — data model, integration với editor & AuraSphere
+- [`technical-design.md`](./technical-design.md) — data model, integration với editor & AI Agent
 
 ---
 
@@ -18,7 +18,7 @@ Hôm nay editor chỉ render 1 Intent ở 1 góc nhìn (block UI). Prism thêm 2
 - **Trục dọc** — `Preview` (rendered) vs `Code` (raw source).
 - **Trục ngang** — chia canvas làm tối đa **3 Variant** chạy song song, đồng bộ scroll/cursor optional.
 
-Khi AuraSphere đề xuất nhiều bản nháp (vd: *trang trọng*, *thân mật*, *súc tích*), người dùng thấy cả 3 cùng lúc, đối chiếu, rồi **Promote** một Variant lên thành nội dung chính.
+Khi AI Agent đề xuất nhiều bản nháp (vd: *trang trọng*, *thân mật*, *súc tích*), người dùng thấy cả 3 cùng lúc, đối chiếu, rồi **Promote** một Variant lên thành nội dung chính.
 
 ## Mục tiêu
 
@@ -40,7 +40,7 @@ Khi AuraSphere đề xuất nhiều bản nháp (vd: *trang trọng*, *thân m�
 
 - Editor surface hiện tại: `apps/wordai-editor/src/components/EditorCanvas.tsx`
 - Export/Import drawer (sẽ tái dùng cho Code → file): `apps/wordai-editor/src/components/RenderDrawer.tsx`
-- AI panel sinh Variant: `apps/wordai-editor/src/components/AuraSpherePanel.tsx`
+- AI panel sinh Variant: `apps/wordai-editor/src/components/AIAgentPanel.tsx`
 - Negotiation flow (đã có UI 2 cột, có thể tham chiếu): `apps/wordai-editor/src/components/NegotiationPanel.tsx`
 
 ## Trạng thái

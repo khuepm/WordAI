@@ -2,7 +2,7 @@
 
 ## Introduction
 
-The Archive Management feature provides a dedicated full-screen view within the WordAI desktop editor (Tauri + React) for managing archived documents — including old versions, paused projects, and inactive drafts. The Archive view is accessible via the "Archive" tab in the TopNavBar and presents a bento-grid layout with AI-powered review suggestions, version history browsing, and paused project folders. Users can search, filter, restore, compare, and permanently delete archived items. A right-side drawer overlay provides detailed metadata, AI summaries, and contextual actions for individual archived items. The feature integrates with the existing AuraBrain backend and the AuraSphere AI system for intelligent archival suggestions.
+The Archive Management feature provides a dedicated full-screen view within the WordAI desktop editor (Tauri + React) for managing archived documents — including old versions, paused projects, and inactive drafts. The Archive view is accessible via the "Archive" tab in the TopNavBar and presents a bento-grid layout with AI-powered review suggestions, version history browsing, and paused project folders. Users can search, filter, restore, compare, and permanently delete archived items. A right-side drawer overlay provides detailed metadata, AI summaries, and contextual actions for individual archived items. The feature integrates with the existing AuraBrain backend and the AI Agent system for intelligent archival suggestions.
 
 ## Glossary
 
@@ -14,9 +14,9 @@ The Archive Management feature provides a dedicated full-screen view within the 
 - **Version_List_Item**: A row component in the "Old Versions" section displaying a single archived document version with metadata and quick actions.
 - **Paused_Project_Card**: A folder card in the "Paused Projects" section representing a collection of archived documents grouped as a project.
 - **Detail_Drawer**: A right-side overlay panel that displays full metadata, AI summary, memory access toggle, and action buttons for a selected Archive_Item.
-- **Memory_Access_Toggle**: A switch control in the Detail_Drawer that enables or disables AuraSphere AI from referencing the archived item when generating content.
+- **Memory_Access_Toggle**: A switch control in the Detail_Drawer that enables or disables AI Agent from referencing the archived item when generating content.
 - **AuraBrain**: The Rust/Tauri backend storage engine responsible for persisting archived documents locally.
-- **AuraSphere**: The AI assistant system that can reference archived items for context when generating content.
+- **AI Agent**: The AI assistant system that can reference archived items for context when generating content.
 - **Bento_Grid**: The asymmetric grid layout used in the Archive_View main content area (4-column left + 8-column right on desktop).
 - **Scrim**: The semi-transparent backdrop overlay displayed behind the Detail_Drawer when it is open.
 
@@ -90,7 +90,7 @@ The Archive Management feature provides a dedicated full-screen view within the 
 5. THE first Suggestion_Card in the list SHALL be styled as the primary suggestion with glass-panel effect, aura-shadow, and a primary/10 border. All subsequent Suggestion_Cards SHALL be styled as secondary suggestions with glass-panel effect, ambient-shadow, and outline-variant/10 border.
 6. WHEN no AI suggestions are available, THE "Suggested to Review" section SHALL display a placeholder message indicating that suggestions will appear as the user works on active documents.
 7. WHILE AI suggestions are being generated, THE "Suggested to Review" section SHALL display a loading skeleton with a "Finding relevant items..." label in place of Suggestion_Cards.
-8. WHEN the Archive_View is rendered and the user has at least one active document in the Editor_View, THE application SHALL request AI suggestions from AuraSphere based on the content of the user's currently active document.
+8. WHEN the Archive_View is rendered and the user has at least one active document in the Editor_View, THE application SHALL request AI suggestions from AI Agent based on the content of the user's currently active document.
 
 ---
 
@@ -189,8 +189,8 @@ The Archive Management feature provides a dedicated full-screen view within the 
 1. THE Detail_Drawer SHALL display a "Memory Access Toggle" section with surface-container-lowest background, rounded-xl corners, and a border that transitions to primary/30 on hover.
 2. THE "Memory Access Toggle" section SHALL display a memory icon, the title "Memory Access Toggle" in font-headline sm bold, and a description explaining the toggle's purpose in font-headline xs with on-surface-variant color.
 3. THE section SHALL display a toggle switch control aligned to the right side of the section, with the toggle defaulting to enabled (checked) when an Archive_Item is first archived.
-4. WHEN the toggle is enabled (checked), THE AuraSphere AI SHALL include the archived item's content in its retrieval context when generating new content or answering queries in the active workspace.
-5. WHEN the toggle is disabled (unchecked), THE AuraSphere AI SHALL exclude the archived item's content from its retrieval context in all generation and query responses.
+4. WHEN the toggle is enabled (checked), THE AI Agent SHALL include the archived item's content in its retrieval context when generating new content or answering queries in the active workspace.
+5. WHEN the toggle is disabled (unchecked), THE AI Agent SHALL exclude the archived item's content from its retrieval context in all generation and query responses.
 6. WHEN the user changes the toggle state, THE application SHALL persist the new state to AuraBrain within 2 seconds without requiring a separate save action, and SHALL update the toggle's visual state to reflect the persisted value.
 7. IF the persistence of the toggle state to AuraBrain fails, THEN THE application SHALL revert the toggle to its previous state and display an inline error message within the "Memory Access Toggle" section indicating the state could not be saved.
 8. THE Memory_Access_Toggle SHALL announce its current state ("enabled" or "disabled") to screen readers when toggled.

@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Metrics Collector
+ * AI Agent Framework — Metrics Collector
  *
  * Simple in-memory metrics collection with counters and histograms.
  * Designed for consumption by the /ai/agent/health endpoint and

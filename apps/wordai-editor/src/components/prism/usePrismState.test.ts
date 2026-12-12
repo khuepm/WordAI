@@ -579,14 +579,14 @@ describe('usePrismState', () => {
     });
   });
 
-  describe('addAuraSphereVariants', () => {
+  describe('addAIAgentVariants', () => {
     it('places valid variants into empty slots in ascending index order', () => {
       const { result } = renderHook(() =>
         usePrismState('intent-1', INITIAL_CONTENT)
       );
 
       act(() => {
-        result.current.addAuraSphereVariants({
+        result.current.addAIAgentVariants({
           variants: [
             { label: 'Formal', markdown: '# Formal\n\nContent A', promptRef: 'p1' },
             { label: 'Casual', markdown: '# Casual\n\nContent B', promptRef: 'p2' },
@@ -610,7 +610,7 @@ describe('usePrismState', () => {
       );
 
       act(() => {
-        result.current.addAuraSphereVariants({
+        result.current.addAIAgentVariants({
           variants: [
             { label: 'AI Variant', markdown: '# AI', promptRef: 'p1' },
           ],
@@ -639,7 +639,7 @@ describe('usePrismState', () => {
       const pinnedId = result.current.state.slots[1]!.id;
 
       act(() => {
-        result.current.addAuraSphereVariants({
+        result.current.addAIAgentVariants({
           variants: [
             { label: 'AI Variant', markdown: '# AI', promptRef: 'p1' },
           ],
@@ -669,7 +669,7 @@ describe('usePrismState', () => {
       const dirtyId = result.current.state.slots[1]!.id;
 
       act(() => {
-        result.current.addAuraSphereVariants({
+        result.current.addAIAgentVariants({
           variants: [
             { label: 'AI Variant', markdown: '# AI', promptRef: 'p1' },
           ],
@@ -689,7 +689,7 @@ describe('usePrismState', () => {
       );
 
       act(() => {
-        result.current.addAuraSphereVariants({
+        result.current.addAIAgentVariants({
           variants: [
             { label: '', markdown: '# Valid markdown', promptRef: 'p1' },
             { label: 'Valid', markdown: '# Valid', promptRef: 'p2' },
@@ -708,7 +708,7 @@ describe('usePrismState', () => {
       );
 
       act(() => {
-        result.current.addAuraSphereVariants({
+        result.current.addAIAgentVariants({
           variants: [
             { label: 'Empty MD', markdown: '', promptRef: 'p1' },
             { label: 'Valid', markdown: '# Valid', promptRef: 'p2' },
@@ -727,7 +727,7 @@ describe('usePrismState', () => {
       );
 
       act(() => {
-        result.current.addAuraSphereVariants({
+        result.current.addAIAgentVariants({
           variants: [
             { label: '   ', markdown: '# Content', promptRef: 'p1' },
             { label: 'Valid', markdown: '# Valid', promptRef: 'p2' },
@@ -760,7 +760,7 @@ describe('usePrismState', () => {
       const slot2Id = result.current.state.slots[2]!.id;
 
       act(() => {
-        result.current.addAuraSphereVariants({
+        result.current.addAIAgentVariants({
           variants: [
             { label: 'AI', markdown: '# AI', promptRef: 'p1' },
           ],
@@ -779,7 +779,7 @@ describe('usePrismState', () => {
       );
 
       act(() => {
-        result.current.addAuraSphereVariants({
+        result.current.addAIAgentVariants({
           variants: [
             { label: '', markdown: '# Hello', promptRef: 'p1' },
             { label: 'Valid Label', markdown: '', promptRef: 'p2' },
@@ -798,7 +798,7 @@ describe('usePrismState', () => {
       );
 
       act(() => {
-        result.current.addAuraSphereVariants({
+        result.current.addAIAgentVariants({
           variants: [
             { label: 'Test', markdown: '# Hello World', promptRef: 'p1' },
           ],
@@ -818,7 +818,7 @@ describe('usePrismState', () => {
       );
 
       act(() => {
-        result.current.addAuraSphereVariants({
+        result.current.addAIAgentVariants({
           variants: [
             { label: 'AI', markdown: '# AI Content', promptRef: 'p1' },
           ],
@@ -842,7 +842,7 @@ describe('usePrismState', () => {
       });
 
       act(() => {
-        result.current.addAuraSphereVariants({
+        result.current.addAIAgentVariants({
           variants: [
             { label: 'V1', markdown: '# V1', promptRef: 'p1' },
             { label: 'V2', markdown: '# V2', promptRef: 'p2' },

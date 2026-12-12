@@ -1,9 +1,9 @@
 /**
  * Property 4: Pin/Protected Slot Invariant
  *
- * Slot có pinned=true không bao giờ bị ghi đè bởi addAuraSphereVariants
+ * Slot có pinned=true không bao giờ bị ghi đè bởi addAIAgentVariants
  * hoặc bị archive bởi promoteVariant. Đồng thời, slot 0 có content không bị
- * ghi đè bởi AuraSphere, và slot dirty không bị ghi đè.
+ * ghi đè bởi AI Agent, và slot dirty không bị ghi đè.
  *
  * **Validates: Requirements 7.3, 7.5, 8.2, 8.3, 8.4**
  */
@@ -11,7 +11,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import fc from 'fast-check';
 import { usePrismState } from '../usePrismState';
-import type { PrismSlotIndex, AuraSphereSuggestion } from '../types';
+import type { PrismSlotIndex, AIAgentSuggestion } from '../types';
 
 // Mock auraBundleService to avoid Tauri I/O in tests
 vi.mock('../../../services/auraBundleService', () => ({
@@ -36,9 +36,9 @@ const validMarkdownArb = fc
   .map((lines) => lines.join('\n\n'));
 
 /**
- * Generate an AuraSphereSuggestion with 1-3 valid variants.
+ * Generate an AIAgentSuggestion with 1-3 valid variants.
  */
-const auraSuggestionArb: fc.Arbitrary<AuraSphereSuggestion> = fc
+const auraSuggestionArb: fc.Arbitrary<AIAgentSuggestion> = fc
   .array(
     fc.record({
       label: fc.lorem({ maxCount: 3 }).filter((s) => s.trim().length > 0),
@@ -63,7 +63,7 @@ const pinConfigArb = fc.subarray([0, 1, 2] as PrismSlotIndex[], {
 });
 
 describe('Property 4: Pin/Protected Slot Invariant', () => {
-  it('pinned slots are never overwritten by addAuraSphereVariants', () => {
+  it('pinned slots are never overwritten by addAIAgentVariants', () => {
     fc.assert(
       fc.property(
         pinConfigArb,
@@ -90,7 +90,7 @@ describe('Property 4: Pin/Protected Slot Invariant', () => {
             }
           }
 
-          // Capture pinned variant IDs and content before AuraSphere push
+          // Capture pinned variant IDs and content before AI Agent push
           const pinnedBefore = result.current.state.slots
             .map((slot, i) => ({ slot, index: i }))
             .filter(({ slot }) => slot !== null && slot.pinned)
@@ -100,9 +100,9 @@ describe('Property 4: Pin/Protected Slot Invariant', () => {
               blockContent: slot!.blockContent,
             }));
 
-          // Apply AuraSphere suggestion
+          // Apply AI Agent suggestion
           act(() => {
-            result.current.addAuraSphereVariants(suggestion);
+            result.current.addAIAgentVariants(suggestion);
           });
 
           // Verify pinned variants are preserved
@@ -128,7 +128,7 @@ describe('Property 4: Pin/Protected Slot Invariant', () => {
     );
   });
 
-  it('slot 0 with content is never overwritten by addAuraSphereVariants', () => {
+  it('slot 0 with content is never overwritten by addAIAgentVariants', () => {
     fc.assert(
       fc.property(auraSuggestionArb, (suggestion) => {
         const { result } = renderHook(() =>
@@ -140,9 +140,9 @@ describe('Property 4: Pin/Protected Slot Invariant', () => {
         const idBefore = slot0Before.id;
         const contentBefore = slot0Before.blockContent;
 
-        // Apply AuraSphere suggestion
+        // Apply AI Agent suggestion
         act(() => {
-          result.current.addAuraSphereVariants(suggestion);
+          result.current.addAIAgentVariants(suggestion);
         });
 
         // Slot 0 must remain unchanged
@@ -154,7 +154,7 @@ describe('Property 4: Pin/Protected Slot Invariant', () => {
     );
   });
 
-  it('dirty slots are never overwritten by addAuraSphereVariants', () => {
+  it('dirty slots are never overwritten by addAIAgentVariants', () => {
     fc.assert(
       fc.property(auraSuggestionArb, (suggestion) => {
         const { result } = renderHook(() =>
@@ -173,9 +173,9 @@ describe('Property 4: Pin/Protected Slot Invariant', () => {
         expect(slot1Before.dirty).toBe(true);
         const idBefore = slot1Before.id;
 
-        // Apply AuraSphere suggestion
+        // Apply AI Agent suggestion
         act(() => {
-          result.current.addAuraSphereVariants(suggestion);
+          result.current.addAIAgentVariants(suggestion);
         });
 
         // Dirty slot 1 must remain unchanged
@@ -234,7 +234,7 @@ describe('Property 4: Pin/Protected Slot Invariant', () => {
     );
   });
 
-  it('number of pinned slots never decreases after addAuraSphereVariants', () => {
+  it('number of pinned slots never decreases after addAIAgentVariants', () => {
     fc.assert(
       fc.property(
         pinConfigArb,
@@ -265,9 +265,9 @@ describe('Property 4: Pin/Protected Slot Invariant', () => {
             (s) => s !== null && s.pinned
           ).length;
 
-          // Apply AuraSphere suggestion
+          // Apply AI Agent suggestion
           act(() => {
-            result.current.addAuraSphereVariants(suggestion);
+            result.current.addAIAgentVariants(suggestion);
           });
 
           const pinnedCountAfter = result.current.state.slots.filter(

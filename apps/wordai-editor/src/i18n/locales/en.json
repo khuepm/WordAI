@@ -98,6 +98,21 @@
       }
     },
     "aiEngine": {
+      "claudeApi": {
+        "title": "Claude API",
+        "description": "Connect the assistant to Claude with your own Anthropic API key.",
+        "keyLabel": "API key",
+        "keyPlaceholderSaved": "Enter a new key to replace the saved one",
+        "keySaved": "A key is saved in your system keychain.",
+        "keyFromEnvironment": "Using the key from the ANTHROPIC_API_KEY environment variable.",
+        "keyMissing": "No key configured. AI features are off until you add one.",
+        "modelLabel": "Model",
+        "endpointLabel": "API endpoint (optional)",
+        "endpointHint": "Leave empty for api.anthropic.com. Must be https, except on localhost.",
+        "save": "Save",
+        "removeKey": "Remove key",
+        "saved": "Saved"
+      },
       "sectionTitle": "AI Engine Settings",
       "sectionDescription": "Configure the intelligence that powers your writing — from the agent backbone to the nuance of creative variance.",
       "active": "Active",
@@ -272,7 +287,7 @@
     "sidebar": {
       "systemConfiguration": "System Configuration",
       "proCard": {
-        "title": "AuraSphere Pro",
+        "title": "AI Agent Pro",
         "description": "Unlock larger context windows and exclusive models."
       }
     }
@@ -401,26 +416,26 @@
     "signOut": "Sign Out"
   },
   "sidebar": {
-    "auraSphereAI": "AuraSphere AI",
+    "aiAgent": "AI Agent",
     "analytics": "Analytics",
     "versionHistory": "Version History",
     "settings": "Settings",
-    "signInToUseAI": "Sign in to use AuraSphere AI",
+    "signInToUseAI": "Sign in to use AI Agent",
     "aiQuotaExceeded": "AI quota exceeded",
     "aiUnavailable": "AI features unavailable — account suspended"
   },
-  "auraPanel": {
+  "aiAgentPanel": {
     "subtitle": "AI Writing Partner",
     "closeAriaLabel": "Close AI panel",
     "dismissSuggestion": "Dismiss suggestion",
     "retryButton": "Retry",
-    "chatPlaceholder": "Ask AuraSphere...",
+    "chatPlaceholder": "Ask AI Agent...",
     "sendButton": "Send"
   },
   "aiAccess": {
     "guest": {
       "title": "Sign in to use AI features",
-      "description": "AuraSphere AI is available to authenticated users. Sign in to access AI writing assistance, suggestions, and more.",
+      "description": "AI Agent is available to authenticated users. Sign in to access AI writing assistance, suggestions, and more.",
       "signIn": "Sign In"
     },
     "quotaExceeded": {
@@ -590,7 +605,7 @@
       },
       "memoryAccess": {
         "title": "Memory Access Toggle",
-        "description": "Allow AuraSphere AI to reference this item when generating content.",
+        "description": "Allow AI Agent to reference this item when generating content.",
         "enabled": "Memory access enabled",
         "disabled": "Memory access disabled"
       }

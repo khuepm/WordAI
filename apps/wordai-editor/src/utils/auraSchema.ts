@@ -16,7 +16,7 @@ export const auraVariantEntrySchema = z.object({
   id: z.string().min(1, 'Variant id must not be empty'),
   label: z.string().min(1, 'Variant label must not be empty').max(50, 'Variant label must be at most 50 characters'),
   markdown: z.string().min(1, 'Variant markdown must not be empty'),
-  createdBy: z.enum(['user', 'aurasphere']),
+  createdBy: z.enum(['user', 'ai-agent']),
   promptRef: z.string().optional(),
   createdAt: iso8601,
   archivedAt: iso8601.optional(),

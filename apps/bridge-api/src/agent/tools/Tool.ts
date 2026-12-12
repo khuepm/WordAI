@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Tool Interface
+ * AI Agent Framework — Tool Interface
  *
  * Defines the contract that all tools must implement to be usable by agents.
  * Tools provide external capabilities (web search, document retrieval, etc.)

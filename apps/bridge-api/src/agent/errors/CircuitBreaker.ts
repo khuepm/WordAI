@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Circuit Breaker
+ * AI Agent Framework — Circuit Breaker
  *
  * Tracks LLM provider failures and marks providers as unhealthy after
  * consecutive failures within a time window. Implements a cooldown period

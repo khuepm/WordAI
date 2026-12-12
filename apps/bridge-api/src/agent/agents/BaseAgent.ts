@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Base Agent
+ * AI Agent Framework — Base Agent
  *
  * Abstract base class for all specialized agents. Provides:
  * - AgentConfig validation (agent_id, system_prompt, max_iterations bounds)
@@ -58,7 +58,7 @@ export interface AgentExecutionContext {
 // ---------------------------------------------------------------------------
 
 /**
- * Abstract base class for all AuraSphere agents.
+ * Abstract base class for all AI Agent agents.
  *
  * Subclasses must implement:
  * - buildSystemPrompt(task): Construct the system prompt for the LLM

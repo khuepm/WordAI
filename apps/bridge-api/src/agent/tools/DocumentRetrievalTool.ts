@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Document Retrieval Tool
+ * AI Agent Framework — Document Retrieval Tool
  *
  * Built-in tool that retrieves document content by document_id.
  * Currently returns stub content; will be connected to the WordAI Editor

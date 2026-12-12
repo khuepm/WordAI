@@ -176,7 +176,7 @@ describe('auraVariantEntrySchema', () => {
       id: 'v1',
       label: 'Formal',
       markdown: '# Hello',
-      createdBy: 'aurasphere',
+      createdBy: 'ai-agent',
       promptRef: 'prompt-abc',
       createdAt: '2024-01-15T10:30:00.000Z',
     });

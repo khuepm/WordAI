@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Archive Management feature adds a dedicated full-screen view to the WordAI desktop editor for managing archived documents, old versions, paused projects, and AI-powered review suggestions. The Archive view is accessible via a new "Archive" tab in the TopNavBar and integrates with the existing AuraBrain (Rust/Tauri SQLite backend) for persistence and AuraSphere (AI system) for intelligent content suggestions and summaries.
+The Archive Management feature adds a dedicated full-screen view to the WordAI desktop editor for managing archived documents, old versions, paused projects, and AI-powered review suggestions. The Archive view is accessible via a new "Archive" tab in the TopNavBar and integrates with the existing AuraBrain (Rust/Tauri SQLite backend) for persistence and AI Agent (AI system) for intelligent content suggestions and summaries.
 
 The feature introduces:
 - A new `'archive'` tab value in the global state and navigation system
@@ -65,7 +65,7 @@ sequenceDiagram
     participant App
     participant ArchiveView
     participant AuraBrain as AuraBrain (Rust)
-    participant AuraSphere as AuraSphere AI
+    participant AIAgent as AI Agent
 
     User->>TopNavBar: Click "Archive" tab
     TopNavBar->>App: onTabChange('archive')
@@ -73,14 +73,14 @@ sequenceDiagram
     App->>ArchiveView: Render
     ArchiveView->>AuraBrain: invoke('list_archived_intents')
     AuraBrain-->>ArchiveView: ArchivedIntentSummary[]
-    ArchiveView->>AuraSphere: invoke('get_archive_suggestions', {activeDocId})
-    AuraSphere-->>ArchiveView: ArchiveSuggestion[]
+    ArchiveView->>AIAgent: invoke('get_archive_suggestions', {activeDocId})
+    AIAgent-->>ArchiveView: ArchiveSuggestion[]
     User->>ArchiveView: Click item
     ArchiveView->>AuraBrain: invoke('get_archived_intent', {id})
     AuraBrain-->>ArchiveView: ArchivedIntentDocument
     ArchiveView->>DetailDrawer: Open with item data
-    DetailDrawer->>AuraSphere: invoke('generate_archive_summary', {id})
-    AuraSphere-->>DetailDrawer: AI summary text
+    DetailDrawer->>AIAgent: invoke('generate_archive_summary', {id})
+    AIAgent-->>DetailDrawer: AI summary text
 ```
 
 ### Detail Drawer Lifecycle
@@ -746,7 +746,7 @@ END
 
 **Preconditions:**
 - itemId is a valid archive item ID
-- AuraSphere AI service is accessible
+- AI Agent service is accessible
 
 **Postconditions:**
 - On success: state.text contains summary ≤ 500 characters

@@ -1,46 +1,24 @@
-/// AI Service Connector - interfaces with external LLM APIs
+/// AI Service Connector — the writing-assistant features on top of the Orchestra agent runtime.
+///
+/// Every feature is one agent run against the configured model provider (Claude, through
+/// `orchestra-anthropic`). The connector only knows the provider port, so tests drive it with
+/// a scripted provider.
 /// Requirements: 6.3, 6.4, 16.1, 16.2, 16.3
 use crate::models::{AISuggestion, ArchiveSuggestion, IPCError};
 use chrono::Utc;
-use reqwest::Client;
-use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use orchestra_agent::{
+    Agent, AgentConfig, AgentError, CancellationToken, FinishReason, Message, NoopSink, Provider,
+    ProviderError, ToolRegistry,
+};
+use serde::Deserialize;
+use std::sync::Arc;
 use std::time::Duration;
 use uuid::Uuid;
 
-const DEFAULT_ENDPOINT: &str = "https://api.openai.com/v1";
-const REQUEST_TIMEOUT_SECS: u64 = 30;
-const DEFAULT_MODEL: &str = "gpt-4o-mini";
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(120);
 
-// ── OpenAI request/response types ─────────────────────────────────────────────
-
-#[derive(Debug, Serialize)]
-struct ChatMessage {
-    role: String,
-    content: String,
-}
-
-#[derive(Debug, Serialize)]
-struct ChatCompletionRequest {
-    model: String,
-    messages: Vec<ChatMessage>,
-    temperature: f32,
-}
-
-#[derive(Debug, Deserialize)]
-struct ChatCompletionResponse {
-    choices: Vec<Choice>,
-}
-
-#[derive(Debug, Deserialize)]
-struct Choice {
-    message: ResponseMessage,
-}
-
-#[derive(Debug, Deserialize)]
-struct ResponseMessage {
-    content: String,
-}
+const CHAT_SYSTEM_PROMPT: &str = "You are a writing assistant inside a document editor. \
+    Help the user with the document they are working on. Answer in the language the user writes in.";
 
 /// Parsed suggestion from LLM JSON response
 #[derive(Debug, Deserialize)]
@@ -59,57 +37,24 @@ struct RawArchiveSuggestion {
     relevance_score: f64,
 }
 
+/// One earlier turn of a chat, as the webview sends it.
+#[derive(Debug, Clone, Deserialize)]
+pub struct ChatTurn {
+    /// "user" or "assistant"
+    pub role: String,
+    pub content: String,
+}
+
 // ── Connector ─────────────────────────────────────────────────────────────────
 
 pub struct AIServiceConnector {
-    pub api_key: String,
-    pub endpoint: String,
-    client: Client,
+    provider: Arc<dyn Provider>,
+    model: String,
 }
 
 impl AIServiceConnector {
-    /// Create a new connector. Reads env vars as fallback for api_key / endpoint.
-    pub fn new(api_key: String, endpoint: Option<String>) -> Self {
-        let resolved_key = if api_key.is_empty() {
-            std::env::var("OPENAI_API_KEY").unwrap_or_default()
-        } else {
-            api_key
-        };
-
-        let resolved_endpoint = endpoint
-            .filter(|e| !e.is_empty())
-            .or_else(|| std::env::var("OPENAI_API_ENDPOINT").ok())
-            .unwrap_or_else(|| DEFAULT_ENDPOINT.to_string());
-
-        let client = Client::builder()
-            .timeout(Duration::from_secs(REQUEST_TIMEOUT_SECS))
-            .build()
-            .expect("Failed to build HTTP client");
-
-        Self {
-            api_key: resolved_key,
-            endpoint: resolved_endpoint,
-            client,
-        }
-    }
-
-    /// Lightweight connectivity check via the models list endpoint.
-    /// Requirements: 25.4
-    pub async fn check_health(&self) -> bool {
-        if self.api_key.is_empty() {
-            return false;
-        }
-        let url = format!("{}/models", self.endpoint);
-        match self
-            .client
-            .get(&url)
-            .bearer_auth(&self.api_key)
-            .send()
-            .await
-        {
-            Ok(resp) => resp.status().is_success(),
-            Err(_) => false,
-        }
+    pub fn new(provider: Arc<dyn Provider>, model: String) -> Self {
+        Self { provider, model }
     }
 
     /// Request writing suggestions for the given document context.
@@ -119,56 +64,43 @@ impl AIServiceConnector {
         context: &str,
         selected_text: Option<&str>,
     ) -> Result<Vec<AISuggestion>, IPCError> {
-        let user_content = build_suggestion_prompt(context, selected_text);
         let suggestions_json = self
-            .call_chat_completions(
+            .complete(
                 "You are a writing assistant. Return ONLY a JSON array of suggestion objects \
                  with fields: suggested_text, explanation, confidence_score (0.0-1.0). \
                  No markdown, no extra text.",
-                &user_content,
+                vec![Message::user(build_suggestion_prompt(context, selected_text))],
             )
             .await?;
 
         parse_suggestions(&suggestions_json, selected_text.unwrap_or(context))
     }
 
-    /// Send a chat message with conversation history.
+    /// Send a chat message with the conversation so far and, when given, the document text.
     /// Requirements: 23.2, 23.4
     pub async fn send_chat_message(
         &self,
         message: &str,
-        history: &[String],
+        history: &[ChatTurn],
+        document_context: Option<&str>,
     ) -> Result<String, IPCError> {
-        let mut messages = vec![ChatMessage {
-            role: "system".to_string(),
-            content: "You are AuraSphere, a helpful writing assistant.".to_string(),
-        }];
-
-        // Alternate history entries as user/assistant
-        for (i, entry) in history.iter().enumerate() {
-            messages.push(ChatMessage {
-                role: if i % 2 == 0 {
-                    "user".to_string()
-                } else {
-                    "assistant".to_string()
-                },
-                content: entry.clone(),
-            });
-        }
-
-        messages.push(ChatMessage {
-            role: "user".to_string(),
-            content: message.to_string(),
-        });
-
-        let payload = ChatCompletionRequest {
-            model: DEFAULT_MODEL.to_string(),
-            messages,
-            temperature: 0.7,
+        let system = match document_context.filter(|c| !c.trim().is_empty()) {
+            Some(context) => format!(
+                "{}\n\nThe document the user is working on:\n<document>\n{}\n</document>",
+                CHAT_SYSTEM_PROMPT, context
+            ),
+            None => CHAT_SYSTEM_PROMPT.to_string(),
         };
-
-        let response_text = self.execute_request(payload).await?;
-        Ok(response_text)
+        let mut messages: Vec<Message> = history
+            .iter()
+            .filter(|turn| !turn.content.is_empty())
+            .map(|turn| match turn.role.as_str() {
+                "assistant" => Message::assistant(turn.content.clone()),
+                _ => Message::user(turn.content.clone()),
+            })
+            .collect();
+        messages.push(Message::user(message));
+        self.complete(&system, messages).await
     }
 
     /// Get archive suggestions for a document based on its context.
@@ -188,7 +120,7 @@ impl AIServiceConnector {
         );
 
         let response_json = self
-            .call_chat_completions(system_prompt, &user_content)
+            .complete(system_prompt, vec![Message::user(user_content)])
             .await?;
 
         parse_archive_suggestions(&response_json)
@@ -196,10 +128,7 @@ impl AIServiceConnector {
 
     /// Generate a summary for archived content.
     /// Requirements: 2.8
-    pub async fn generate_archive_summary(
-        &self,
-        content: &str,
-    ) -> Result<String, IPCError> {
+    pub async fn generate_archive_summary(&self, content: &str) -> Result<String, IPCError> {
         let system_prompt = "You are a document summarization assistant. Provide a concise summary \
             of the given archived content. Return only the summary text, no extra formatting.";
 
@@ -208,72 +137,59 @@ impl AIServiceConnector {
             content
         );
 
-        self.call_chat_completions(system_prompt, &user_content).await
+        self.complete(system_prompt, vec![Message::user(user_content)])
+            .await
     }
 
     // ── Private helpers ───────────────────────────────────────────────────────
 
-    async fn call_chat_completions(
-        &self,
-        system_prompt: &str,
-        user_content: &str,
-    ) -> Result<String, IPCError> {
-        let payload = ChatCompletionRequest {
-            model: DEFAULT_MODEL.to_string(),
-            messages: vec![
-                ChatMessage {
-                    role: "system".to_string(),
-                    content: system_prompt.to_string(),
-                },
-                ChatMessage {
-                    role: "user".to_string(),
-                    content: user_content.to_string(),
-                },
-            ],
-            temperature: 0.7,
-        };
+    /// One agent run without tools; returns the model's final text.
+    async fn complete(&self, system: &str, messages: Vec<Message>) -> Result<String, IPCError> {
+        let mut config = AgentConfig::new(self.model.clone());
+        config.system = Some(system.to_string());
+        let agent = Agent::new(self.provider.clone(), ToolRegistry::new(), config);
+        let cancel = CancellationToken::new();
 
-        self.execute_request(payload).await
-    }
-
-    async fn execute_request(
-        &self,
-        payload: ChatCompletionRequest,
-    ) -> Result<String, IPCError> {
-        let url = format!("{}/chat/completions", self.endpoint);
-
-        let resp = self
-            .client
-            .post(&url)
-            .bearer_auth(&self.api_key)
-            .json(&payload)
-            .send()
+        let run = agent.run(messages, &NoopSink, &cancel);
+        let outcome = tokio::time::timeout(REQUEST_TIMEOUT, run)
             .await
-            .map_err(|e| map_reqwest_error(e))?;
+            .map_err(|_| IPCError {
+                code: "AI_TIMEOUT".to_string(),
+                message: format!(
+                    "AI request timed out after {} seconds",
+                    REQUEST_TIMEOUT.as_secs()
+                ),
+            })?
+            .map_err(|e| agent_error_to_ipc(&e))?;
 
-        let status = resp.status();
-        if !status.is_success() {
-            let body = resp.text().await.unwrap_or_default();
-            return Err(IPCError {
-                code: "AI_API_ERROR".to_string(),
-                message: format!("API returned {}: {}", status.as_u16(), body),
-            });
-        }
-
-        let completion: ChatCompletionResponse = resp.json().await.map_err(|_| IPCError {
-            code: "AI_PARSE_ERROR".to_string(),
-            message: "Failed to parse API response".to_string(),
-        })?;
-
-        completion
-            .choices
-            .into_iter()
-            .next()
-            .map(|c| c.message.content)
-            .ok_or_else(|| IPCError {
+        match outcome.finish {
+            FinishReason::Refusal => Err(IPCError {
+                code: "AI_REFUSED".to_string(),
+                message: "The model declined this request".to_string(),
+            }),
+            _ if outcome.final_text.trim().is_empty() => Err(IPCError {
                 code: "AI_PARSE_ERROR".to_string(),
-                message: "No choices in API response".to_string(),
-            })
+                message: "The model returned no text".to_string(),
+            }),
+            _ => Ok(outcome.final_text),
+        }
+    }
+}
+
+/// Map a failed agent run to the IPC error the webview shows.
+pub fn agent_error_to_ipc(err: &AgentError) -> IPCError {
+    let code = match &*err.source {
+        ProviderError::Api { status: 401 | 403, .. } => "AI_AUTH_ERROR",
+        ProviderError::Api { status: 429, .. } => "AI_RATE_LIMITED",
+        ProviderError::Api { .. } | ProviderError::Stream { .. } | ProviderError::Protocol(_) => {
+            "AI_API_ERROR"
+        }
+        ProviderError::Transport(_) => "AI_SERVICE_UNAVAILABLE",
+        ProviderError::Config(_) => "AI_CONFIG_ERROR",
+    };
+    IPCError {
+        code: code.to_string(),
+        message: err.source.to_string(),
     }
 }
 
@@ -357,58 +273,11 @@ pub fn parse_archive_suggestions(
         .collect())
 }
 
-/// Build the JSON payload for a chat completions request (for testing).
-pub fn build_request_payload(system: &str, user: &str) -> Value {
-    json!({
-        "model": DEFAULT_MODEL,
-        "messages": [
-            {"role": "system", "content": system},
-            {"role": "user",   "content": user}
-        ],
-        "temperature": 0.7
-    })
-}
-
-/// Map a reqwest error to an IPCError with the appropriate code.
-fn map_reqwest_error(e: reqwest::Error) -> IPCError {
-    if e.is_timeout() {
-        IPCError {
-            code: "AI_TIMEOUT".to_string(),
-            message: "AI request timed out after 30 seconds".to_string(),
-        }
-    } else if e.is_connect() || e.is_request() {
-        IPCError {
-            code: "AI_SERVICE_UNAVAILABLE".to_string(),
-            message: format!("AI service unavailable: {}", e),
-        }
-    } else {
-        IPCError {
-            code: "AI_SERVICE_UNAVAILABLE".to_string(),
-            message: format!("Network error: {}", e),
-        }
-    }
-}
-
 // ── Unit tests ────────────────────────────────────────────────────────────────
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    // ── 7.5: Request payload formatting ──────────────────────────────────────
-
-    #[test]
-    fn test_build_request_payload_structure() {
-        let payload = build_request_payload("sys prompt", "user msg");
-        assert_eq!(payload["model"], DEFAULT_MODEL);
-        assert_eq!(payload["temperature"], 0.7);
-        let messages = payload["messages"].as_array().unwrap();
-        assert_eq!(messages.len(), 2);
-        assert_eq!(messages[0]["role"], "system");
-        assert_eq!(messages[0]["content"], "sys prompt");
-        assert_eq!(messages[1]["role"], "user");
-        assert_eq!(messages[1]["content"], "user msg");
-    }
 
     #[test]
     fn test_build_suggestion_prompt_with_selection() {
@@ -477,44 +346,6 @@ mod tests {
         assert!(result.is_empty());
     }
 
-    // ── 7.5: Error handling ───────────────────────────────────────────────────
-
-    #[test]
-    fn test_map_reqwest_error_timeout() {
-        // We can't easily construct a real reqwest timeout error in unit tests,
-        // so we verify the parse error path directly.
-        let err = IPCError {
-            code: "AI_TIMEOUT".to_string(),
-            message: "AI request timed out after 30 seconds".to_string(),
-        };
-        assert_eq!(err.code, "AI_TIMEOUT");
-    }
-
-    #[test]
-    fn test_error_codes_are_correct_strings() {
-        // Verify the error code constants used throughout the module
-        let unavailable = IPCError {
-            code: "AI_SERVICE_UNAVAILABLE".to_string(),
-            message: "test".to_string(),
-        };
-        let api_err = IPCError {
-            code: "AI_API_ERROR".to_string(),
-            message: "test".to_string(),
-        };
-        let parse_err = IPCError {
-            code: "AI_PARSE_ERROR".to_string(),
-            message: "test".to_string(),
-        };
-        let timeout = IPCError {
-            code: "AI_TIMEOUT".to_string(),
-            message: "test".to_string(),
-        };
-        assert_eq!(unavailable.code, "AI_SERVICE_UNAVAILABLE");
-        assert_eq!(api_err.code, "AI_API_ERROR");
-        assert_eq!(parse_err.code, "AI_PARSE_ERROR");
-        assert_eq!(timeout.code, "AI_TIMEOUT");
-    }
-
     #[test]
     fn test_parse_bad_json_gives_parse_error_code() {
         let result = parse_suggestions("{bad}", "orig");
@@ -522,27 +353,161 @@ mod tests {
         assert_eq!(result.unwrap_err().code, "AI_PARSE_ERROR");
     }
 
-    #[test]
-    fn test_connector_new_uses_default_endpoint_when_none() {
-        // Remove env var to ensure default is used
-        std::env::remove_var("OPENAI_API_ENDPOINT");
-        let connector = AIServiceConnector::new("key".to_string(), None);
-        assert_eq!(connector.endpoint, DEFAULT_ENDPOINT);
+
+    // ── Connector against a scripted provider ────────────────────────────────
+
+    use async_trait::async_trait;
+    use orchestra_agent::{
+        Capabilities, ChatRequest, ChatResponse, ChatStream, ContentBlock, Role, StopReason,
+        StreamEvent, Usage,
+    };
+    use std::sync::Mutex;
+
+    /// Answers every request with the same scripted result and records the requests.
+    struct Scripted {
+        reply: Result<(String, StopReason), ProviderError>,
+        requests: Mutex<Vec<ChatRequest>>,
     }
 
-    #[test]
-    fn test_connector_new_uses_provided_endpoint() {
-        let connector =
-            AIServiceConnector::new("key".to_string(), Some("https://custom.api/v1".to_string()));
-        assert_eq!(connector.endpoint, "https://custom.api/v1");
+    impl Scripted {
+        fn replying(text: &str) -> Arc<Self> {
+            Self::with(Ok((text.to_string(), StopReason::EndTurn)))
+        }
+
+        fn with(reply: Result<(String, StopReason), ProviderError>) -> Arc<Self> {
+            Arc::new(Self {
+                reply,
+                requests: Mutex::new(Vec::new()),
+            })
+        }
+
+        fn connector(self: &Arc<Self>) -> AIServiceConnector {
+            AIServiceConnector::new(self.clone(), "claude-test".to_string())
+        }
+
+        fn only_request(&self) -> ChatRequest {
+            let requests = self.requests.lock().unwrap();
+            assert_eq!(requests.len(), 1);
+            requests[0].clone()
+        }
     }
 
-    #[test]
-    fn test_connector_new_falls_back_to_env_api_key() {
-        std::env::set_var("OPENAI_API_KEY", "env-key-123");
-        let connector = AIServiceConnector::new("".to_string(), None);
-        assert_eq!(connector.api_key, "env-key-123");
-        std::env::remove_var("OPENAI_API_KEY");
+    #[async_trait]
+    impl Provider for Scripted {
+        fn name(&self) -> &str {
+            "scripted"
+        }
+
+        fn capabilities(&self, _model: &str) -> Capabilities {
+            Capabilities::default()
+        }
+
+        async fn stream(&self, request: &ChatRequest) -> Result<ChatStream, ProviderError> {
+            self.requests.lock().unwrap().push(request.clone());
+            let (text, stop_reason) = self.reply.clone()?;
+            let response = ChatResponse {
+                message: Message {
+                    role: Role::Assistant,
+                    content: vec![ContentBlock::Text { text }],
+                },
+                stop_reason,
+                usage: Usage::default(),
+                model: request.model.clone(),
+            };
+            let events = vec![Ok(StreamEvent::Done(Box::new(response)))];
+            Ok(Box::pin(futures_util::stream::iter(events)))
+        }
+    }
+
+    fn api_error(status: u16) -> ProviderError {
+        ProviderError::Api {
+            status,
+            kind: "error".to_string(),
+            message: "nope".to_string(),
+            request_id: None,
+            retry_after: None,
+        }
+    }
+
+    #[tokio::test]
+    async fn test_request_suggestion_runs_on_the_configured_model() {
+        let provider = Scripted::replying(
+            r#"[{"suggested_text":"Better","explanation":"Clearer","confidence_score":0.8}]"#,
+        );
+        let suggestions = provider
+            .connector()
+            .request_suggestion("Some context", Some("worse"))
+            .await
+            .unwrap();
+
+        assert_eq!(suggestions.len(), 1);
+        assert_eq!(suggestions[0].suggested_text, "Better");
+        assert_eq!(suggestions[0].original_text, "worse");
+        let request = provider.only_request();
+        assert_eq!(request.model, "claude-test");
+        assert!(request.tools.is_empty());
+        assert!(request.system.unwrap().contains("JSON array"));
+        assert!(request.messages[0].text().contains("Selected text:\nworse"));
+    }
+
+    #[tokio::test]
+    async fn test_chat_sends_history_and_document_context() {
+        let provider = Scripted::replying("Sure.");
+        let history = vec![
+            ChatTurn { role: "user".to_string(), content: "Hi".to_string() },
+            ChatTurn { role: "assistant".to_string(), content: "Hello!".to_string() },
+        ];
+        let reply = provider
+            .connector()
+            .send_chat_message("Shorten it", &history, Some("Once upon a time"))
+            .await
+            .unwrap();
+
+        assert_eq!(reply, "Sure.");
+        let request = provider.only_request();
+        let turns: Vec<(Role, String)> =
+            request.messages.iter().map(|m| (m.role, m.text())).collect();
+        assert_eq!(
+            turns,
+            vec![
+                (Role::User, "Hi".to_string()),
+                (Role::Assistant, "Hello!".to_string()),
+                (Role::User, "Shorten it".to_string()),
+            ]
+        );
+        assert!(request.system.unwrap().contains("<document>\nOnce upon a time\n</document>"));
+    }
+
+    #[tokio::test]
+    async fn test_chat_without_document_has_no_document_block() {
+        let provider = Scripted::replying("Hi.");
+        provider.connector().send_chat_message("Hi", &[], Some("  ")).await.unwrap();
+        assert!(!provider.only_request().system.unwrap().contains("<document>"));
+    }
+
+    #[tokio::test]
+    async fn test_refusal_and_empty_reply_are_errors() {
+        let refused = Scripted::with(Ok(("partial".to_string(), StopReason::Refusal)));
+        let err = refused.connector().generate_archive_summary("x").await.unwrap_err();
+        assert_eq!(err.code, "AI_REFUSED");
+
+        let empty = Scripted::replying("  ");
+        let err = empty.connector().generate_archive_summary("x").await.unwrap_err();
+        assert_eq!(err.code, "AI_PARSE_ERROR");
+    }
+
+    #[tokio::test]
+    async fn test_provider_errors_map_to_ipc_codes() {
+        for (source, code) in [
+            (api_error(401), "AI_AUTH_ERROR"),
+            (api_error(403), "AI_AUTH_ERROR"),
+            (api_error(400), "AI_API_ERROR"),
+            (ProviderError::Config("bad".to_string()), "AI_CONFIG_ERROR"),
+        ] {
+            let provider = Scripted::with(Err(source));
+            let err = provider.connector().generate_archive_summary("x").await.unwrap_err();
+            assert_eq!(err.code, code);
+        }
     }
 
     // ── Archive suggestion parsing ────────────────────────────────────────────

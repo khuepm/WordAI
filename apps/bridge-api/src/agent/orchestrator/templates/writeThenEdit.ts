@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Write Then Edit Workflow Template
+ * AI Agent Framework — Write Then Edit Workflow Template
  *
  * A sequential two-step workflow: Writer → Editor.
  * The writer agent produces content, then the editor agent

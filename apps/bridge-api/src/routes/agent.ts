@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Bridge API Routes
+ * AI Agent Framework — Bridge API Routes
  *
  * Implements the HTTP endpoints for the Agent Engine:
  * - POST /execute — submit a task and wait for the result
@@ -272,7 +272,7 @@ export interface AgentRouterOptions {
 // ---------------------------------------------------------------------------
 
 /**
- * Creates an Express router for the AuraSphere Agent API endpoints.
+ * Creates an Express router for the AI Agent API endpoints.
  *
  * The router is mounted at /ai/agent in the main Express app.
  *

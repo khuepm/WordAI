@@ -1,7 +1,7 @@
 /**
- * AuraSphere Agent Framework — Configuration Loader & Validator
+ * AI Agent Framework — Configuration Loader & Validator
  *
- * Loads configuration from environment variables (AURASPHERE_* prefix) and
+ * Loads configuration from environment variables (AI_AGENT_* prefix) and
  * an optional JSON config file. Environment variables take precedence over
  * config file values.
  *
@@ -19,15 +19,15 @@ import { AgentConfig } from './types';
 // ---------------------------------------------------------------------------
 
 /**
- * Complete configuration for the AuraSphere Agent Engine.
+ * Complete configuration for the AI Agent Engine.
  */
-export interface AuraSphereConfig {
+export interface AIAgentConfig {
   /** Operating mode: development uses MockProvider for all tiers. */
   mode: 'development' | 'production';
   /** LLM provider for Turbo tier. */
-  turboProvider: 'mock' | 'openai';
+  turboProvider: 'mock' | 'openai' | 'anthropic';
   /** LLM provider for Pro tier. */
-  proProvider: 'mock' | 'openai';
+  proProvider: 'mock' | 'openai' | 'anthropic';
   /** Default tier when not specified by task complexity or user. */
   defaultTier: 'turbo' | 'pro';
   /** Maximum execution time per plan in seconds (10-600). */
@@ -42,6 +42,8 @@ export interface AuraSphereConfig {
   /** Optional provider connection parameters from config file. */
   providers?: {
     openai?: { apiKey: string; baseUrl?: string; model?: string };
+    /** Claude. Without `apiKey` the SDK reads ANTHROPIC_API_KEY from the environment. */
+    anthropic?: { apiKey?: string; baseUrl?: string; model?: string };
   };
 }
 
@@ -59,10 +61,10 @@ export interface ConfigValidationResult {
 // ---------------------------------------------------------------------------
 
 const VALID_MODES = ['development', 'production'] as const;
-const VALID_PROVIDERS = ['mock', 'openai'] as const;
+const VALID_PROVIDERS = ['mock', 'openai', 'anthropic'] as const;
 const VALID_TIERS = ['turbo', 'pro'] as const;
 
-const DEFAULT_CONFIG_PATH = './aurasphere.config.json';
+const DEFAULT_CONFIG_PATH = './ai-agent.config.json';
 const DEFAULT_MODE = 'development';
 const DEFAULT_TIER = 'turbo';
 const DEFAULT_MAX_EXECUTION_TIME_SEC = 300;
@@ -89,7 +91,7 @@ function loadConfigFile(filePath: string, isExplicit: boolean): Record<string, u
     if (isExplicit) {
       throw new Error(
         `Configuration file not found: "${resolvedPath}". ` +
-          `The path was specified via AURASPHERE_CONFIG_PATH but the file does not exist.`,
+          `The path was specified via AI_AGENT_CONFIG_PATH but the file does not exist.`,
       );
     }
     // Default path doesn't exist — that's fine
@@ -130,13 +132,13 @@ interface RawEnvConfig {
 
 function readEnvVars(): RawEnvConfig {
   return {
-    mode: process.env.AURASPHERE_MODE,
-    turboProvider: process.env.AURASPHERE_TURBO_PROVIDER,
-    proProvider: process.env.AURASPHERE_PRO_PROVIDER,
-    defaultTier: process.env.AURASPHERE_DEFAULT_TIER,
-    maxExecutionTimeSec: process.env.AURASPHERE_MAX_EXECUTION_TIME,
-    contextRetentionMinutes: process.env.AURASPHERE_CONTEXT_RETENTION_MINUTES,
-    configPath: process.env.AURASPHERE_CONFIG_PATH,
+    mode: process.env.AI_AGENT_MODE,
+    turboProvider: process.env.AI_AGENT_TURBO_PROVIDER,
+    proProvider: process.env.AI_AGENT_PRO_PROVIDER,
+    defaultTier: process.env.AI_AGENT_DEFAULT_TIER,
+    maxExecutionTimeSec: process.env.AI_AGENT_MAX_EXECUTION_TIME,
+    contextRetentionMinutes: process.env.AI_AGENT_CONTEXT_RETENTION_MINUTES,
+    configPath: process.env.AI_AGENT_CONFIG_PATH,
   };
 }
 
@@ -149,7 +151,7 @@ function readEnvVars(): RawEnvConfig {
  *
  * Requirement 9.5: Report invalid keys with the provided value and allowed values/range.
  */
-export function validateConfig(config: Partial<AuraSphereConfig>): ConfigValidationResult {
+export function validateConfig(config: Partial<AIAgentConfig>): ConfigValidationResult {
   const errors: string[] = [];
 
   // Validate mode
@@ -225,10 +227,10 @@ export function validateConfig(config: Partial<AuraSphereConfig>): ConfigValidat
 // ---------------------------------------------------------------------------
 
 /**
- * Loads the AuraSphere configuration by merging environment variables and
+ * Loads the AI Agent configuration by merging environment variables and
  * an optional JSON config file. Environment variables take precedence.
  *
- * Requirement 9.1: Load from AURASPHERE_* environment variables.
+ * Requirement 9.1: Load from AI_AGENT_* environment variables.
  * Requirement 9.3: Load from JSON config file.
  * Requirement 9.4: Env vars take precedence over config file.
  * Requirement 9.5: Validate all values at load time.
@@ -237,7 +239,7 @@ export function validateConfig(config: Partial<AuraSphereConfig>): ConfigValidat
  * Requirement 9.12: Default to development mode.
  * Requirement 9.13: Fail if config file path is specified but file is missing/invalid.
  */
-export function loadConfig(): AuraSphereConfig {
+export function loadConfig(): AIAgentConfig {
   const env = readEnvVars();
 
   // Determine config file path (env var or default)
@@ -255,7 +257,7 @@ export function loadConfig(): AuraSphereConfig {
   const fileMaxExecutionTimeSec = fileConfig?.maxExecutionTimeSec as number | undefined;
   const fileContextRetentionMinutes = fileConfig?.contextRetentionMinutes as number | undefined;
   const fileAgents = fileConfig?.agents as Record<string, Partial<AgentConfig>> | undefined;
-  const fileProviders = fileConfig?.providers as AuraSphereConfig['providers'] | undefined;
+  const fileProviders = fileConfig?.providers as AIAgentConfig['providers'] | undefined;
 
   // Merge: env vars take precedence over config file values
   const resolvedMode = env.mode || fileMode || DEFAULT_MODE;
@@ -278,10 +280,10 @@ export function loadConfig(): AuraSphereConfig {
   // Check for missing required keys (Requirement 9.6)
   const missingKeys: string[] = [];
   if (!resolvedTurboProvider) {
-    missingKeys.push('AURASPHERE_TURBO_PROVIDER');
+    missingKeys.push('AI_AGENT_TURBO_PROVIDER');
   }
   if (!resolvedProProvider) {
-    missingKeys.push('AURASPHERE_PRO_PROVIDER');
+    missingKeys.push('AI_AGENT_PRO_PROVIDER');
   }
   if (missingKeys.length > 0) {
     throw new Error(
@@ -291,11 +293,11 @@ export function loadConfig(): AuraSphereConfig {
   }
 
   // Build the config object
-  const config: AuraSphereConfig = {
-    mode: resolvedMode as AuraSphereConfig['mode'],
-    turboProvider: resolvedTurboProvider as AuraSphereConfig['turboProvider'],
-    proProvider: resolvedProProvider as AuraSphereConfig['proProvider'],
-    defaultTier: resolvedDefaultTier as AuraSphereConfig['defaultTier'],
+  const config: AIAgentConfig = {
+    mode: resolvedMode as AIAgentConfig['mode'],
+    turboProvider: resolvedTurboProvider as AIAgentConfig['turboProvider'],
+    proProvider: resolvedProProvider as AIAgentConfig['proProvider'],
+    defaultTier: resolvedDefaultTier as AIAgentConfig['defaultTier'],
     maxExecutionTimeSec: resolvedMaxExecutionTimeSec,
     contextRetentionMinutes: resolvedContextRetentionMinutes,
     configFilePath,

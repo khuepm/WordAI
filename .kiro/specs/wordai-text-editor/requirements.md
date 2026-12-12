@@ -2,14 +2,14 @@
 
 ## Introduction
 
-WordAI là một ứng dụng desktop text editor hiện đại được xây dựng trên nền tảng Tauri (Rust backend) và React (TypeScript frontend), tích hợp AI assistant AuraSphere. Ứng dụng tuân theo triết lý "The Ethereal Editor" - một trải nghiệm soạn thảo tập trung vào nội dung (focus-first writing experience), nơi công cụ biến mất để lại không gian cho sáng tạo.
+WordAI là một ứng dụng desktop text editor hiện đại được xây dựng trên nền tảng Tauri (Rust backend) và React (TypeScript frontend), tích hợp AI assistant AI Agent. Ứng dụng tuân theo triết lý "The Ethereal Editor" - một trải nghiệm soạn thảo tập trung vào nội dung (focus-first writing experience), nơi công cụ biến mất để lại không gian cho sáng tạo.
 
 Hệ thống cung cấp ba màn hình chính: Editor Canvas với AI Assistant Panel, Negotiation Panel để so sánh và chấp nhận đề xuất AI, và Render-on-Demand Drawer cho việc xuất bản và định dạng tài liệu. Design system sử dụng glassmorphism effects, tonal shifts thay vì hard borders, và typography cao cấp (Newsreader serif cho nội dung, Manrope sans-serif cho UI).
 
 ## Glossary
 
 - **Editor_Canvas**: Màn hình soạn thảo chính với typography cao cấp và trải nghiệm minimal
-- **AuraSphere_Panel**: AI assistant sidebar với chat interface và suggestion cards
+- **AIAgent_Panel**: AI assistant sidebar với chat interface và suggestion cards
 - **Negotiation_Panel**: Modal để so sánh và chấp nhận đề xuất AI
 - **Render_Drawer**: Export panel với templates và formatting options
 - **Document**: Đối tượng chứa nội dung văn bản, metadata, và version information
@@ -78,10 +78,10 @@ Hệ thống cung cấp ba màn hình chính: Editor Canvas với AI Assistant P
 #### Acceptance Criteria
 
 1. WHEN a user presses Cmd+K, THE Editor_Canvas SHALL trigger the AI assistant with current text selection or cursor context
-2. WHEN AI is triggered with a text selection, THE Editor_Canvas SHALL pass the Text_Selection object to the AuraSphere_Panel
+2. WHEN AI is triggered with a text selection, THE Editor_Canvas SHALL pass the Text_Selection object to the AIAgent_Panel
 3. WHEN AI is triggered without selection, THE Editor_Canvas SHALL pass the current paragraph or sentence as context
-4. WHEN AI is triggered, THE AuraSphere_Panel SHALL open with a smooth slide-in animation
-5. WHILE the AuraSphere_Panel is open, THE Editor_Canvas SHALL adjust its width to accommodate the panel
+4. WHEN AI is triggered, THE AIAgent_Panel SHALL open with a smooth slide-in animation
+5. WHILE the AIAgent_Panel is open, THE Editor_Canvas SHALL adjust its width to accommodate the panel
 
 ### Requirement 6: AI Suggestion Request
 
@@ -89,11 +89,11 @@ Hệ thống cung cấp ba màn hình chính: Editor Canvas với AI Assistant P
 
 #### Acceptance Criteria
 
-1. WHEN a user submits an AI request, THE AuraSphere_Panel SHALL display a loading indicator
+1. WHEN a user submits an AI request, THE AIAgent_Panel SHALL display a loading indicator
 2. WHEN an AI request is submitted, THE IPC_Bridge SHALL forward the request with document context to the AI_Service_Connector
 3. WHEN the AI_Service_Connector receives a request, THE AI_Service_Connector SHALL call the external LLM API with appropriate context
 4. WHEN the LLM API returns suggestions, THE AI_Service_Connector SHALL parse the response into AI_Suggestion objects
-5. WHEN AI_Suggestion objects are received, THE AuraSphere_Panel SHALL display them as suggestion cards
+5. WHEN AI_Suggestion objects are received, THE AIAgent_Panel SHALL display them as suggestion cards
 
 ### Requirement 7: AI Suggestion Display
 
@@ -101,11 +101,11 @@ Hệ thống cung cấp ba màn hình chính: Editor Canvas với AI Assistant P
 
 #### Acceptance Criteria
 
-1. WHEN AI suggestions are displayed, THE AuraSphere_Panel SHALL show each suggestion as a card with suggested text and explanation
-2. WHERE a suggestion has a confidence score, THE AuraSphere_Panel SHALL display the confidence level visually
-3. WHEN multiple suggestions are available, THE AuraSphere_Panel SHALL display them in order of confidence score
-4. WHEN a user hovers over a suggestion card, THE AuraSphere_Panel SHALL highlight the card with a subtle glow effect
-5. THE AuraSphere_Panel SHALL use Manrope sans-serif font for all UI text
+1. WHEN AI suggestions are displayed, THE AIAgent_Panel SHALL show each suggestion as a card with suggested text and explanation
+2. WHERE a suggestion has a confidence score, THE AIAgent_Panel SHALL display the confidence level visually
+3. WHEN multiple suggestions are available, THE AIAgent_Panel SHALL display them in order of confidence score
+4. WHEN a user hovers over a suggestion card, THE AIAgent_Panel SHALL highlight the card with a subtle glow effect
+5. THE AIAgent_Panel SHALL use Manrope sans-serif font for all UI text
 
 ### Requirement 8: Negotiation Panel for Suggestion Comparison
 
@@ -113,7 +113,7 @@ Hệ thống cung cấp ba màn hình chính: Editor Canvas với AI Assistant P
 
 #### Acceptance Criteria
 
-1. WHEN a user clicks on a suggestion card, THE AuraSphere_Panel SHALL open the Negotiation_Panel as a modal
+1. WHEN a user clicks on a suggestion card, THE AIAgent_Panel SHALL open the Negotiation_Panel as a modal
 2. WHEN the Negotiation_Panel opens, THE Negotiation_Panel SHALL display original text on the left side
 3. WHEN the Negotiation_Panel opens, THE Negotiation_Panel SHALL display suggested text on the right side
 4. WHEN displaying text comparison, THE Negotiation_Panel SHALL highlight differences between original and suggested text
@@ -141,7 +141,7 @@ Hệ thống cung cấp ba màn hình chính: Editor Canvas với AI Assistant P
 2. WHEN a user clicks Edit in the Negotiation_Panel, THE Negotiation_Panel SHALL enable inline editing of the suggested text
 3. WHEN a user edits suggested text, THE Negotiation_Panel SHALL update the preview in real-time
 4. WHEN a user accepts edited text, THE Editor_Canvas SHALL apply the modified suggestion to the document
-5. WHEN the Negotiation_Panel closes, THE AuraSphere_Panel SHALL remain open for additional suggestions
+5. WHEN the Negotiation_Panel closes, THE AIAgent_Panel SHALL remain open for additional suggestions
 
 
 ### Requirement 11: Render-on-Demand Export
@@ -213,8 +213,8 @@ Hệ thống cung cấp ba màn hình chính: Editor Canvas với AI Assistant P
 1. IF the LLM API is unavailable, THEN THE AI_Service_Connector SHALL return an error indicating service unavailability
 2. IF the LLM API returns an error, THEN THE AI_Service_Connector SHALL parse the error and return a user-friendly message
 3. WHEN an AI request times out after 30 seconds, THE AI_Service_Connector SHALL cancel the request and return a timeout error
-4. WHEN an AI error occurs, THE AuraSphere_Panel SHALL display the error message to the user
-5. WHEN an AI error occurs, THE AuraSphere_Panel SHALL provide a retry button for the user
+4. WHEN an AI error occurs, THE AIAgent_Panel SHALL display the error message to the user
+5. WHEN an AI error occurs, THE AIAgent_Panel SHALL provide a retry button for the user
 
 ### Requirement 17: UI State Management
 
@@ -225,8 +225,8 @@ Hệ thống cung cấp ba màn hình chính: Editor Canvas với AI Assistant P
 1. WHEN application state changes, THE State_Manager SHALL update all dependent UI components
 2. WHEN a document is modified, THE State_Manager SHALL mark the document as having unsaved changes
 3. WHEN an auto-save completes, THE State_Manager SHALL clear the unsaved changes flag
-4. WHEN the AuraSphere_Panel opens, THE State_Manager SHALL update the isAIPanelOpen flag
-5. WHEN the AuraSphere_Panel closes, THE State_Manager SHALL update the isAIPanelOpen flag and reset AI state
+4. WHEN the AIAgent_Panel opens, THE State_Manager SHALL update the isAIPanelOpen flag
+5. WHEN the AIAgent_Panel closes, THE State_Manager SHALL update the isAIPanelOpen flag and reset AI state
 
 ### Requirement 18: Glassmorphism Visual Effects
 
@@ -258,11 +258,11 @@ Hệ thống cung cấp ba màn hình chính: Editor Canvas với AI Assistant P
 
 #### Acceptance Criteria
 
-1. WHEN the AuraSphere_Panel opens, THE AuraSphere_Panel SHALL animate with a smooth slide-in transition over 300ms
-2. WHEN the AuraSphere_Panel closes, THE AuraSphere_Panel SHALL animate with a smooth slide-out transition over 300ms
+1. WHEN the AIAgent_Panel opens, THE AIAgent_Panel SHALL animate with a smooth slide-in transition over 300ms
+2. WHEN the AIAgent_Panel closes, THE AIAgent_Panel SHALL animate with a smooth slide-out transition over 300ms
 3. WHEN the Negotiation_Panel opens, THE Negotiation_Panel SHALL fade in with a backdrop blur over 200ms
 4. WHEN the Render_Drawer opens, THE Render_Drawer SHALL slide up from the bottom over 250ms
-5. WHEN suggestion cards appear, THE AuraSphere_Panel SHALL stagger the card animations for visual polish
+5. WHEN suggestion cards appear, THE AIAgent_Panel SHALL stagger the card animations for visual polish
 
 ### Requirement 21: Keyboard Shortcuts
 
@@ -288,17 +288,17 @@ Hệ thống cung cấp ba màn hình chính: Editor Canvas với AI Assistant P
 4. THE Document_Store SHALL maintain version history for the last 10 versions
 5. WHERE version history exists, THE Editor_Canvas SHALL provide a version history UI for browsing past versions
 
-### Requirement 23: Chat Interface in AuraSphere Panel
+### Requirement 23: Chat Interface in AI Agent Panel
 
 **User Story:** Là một writer, tôi muốn chat với AI assistant, để tôi có thể ask questions và get guidance.
 
 #### Acceptance Criteria
 
-1. WHEN the AuraSphere_Panel is open, THE AuraSphere_Panel SHALL display a chat input field at the bottom
-2. WHEN a user types a message and presses Enter, THE AuraSphere_Panel SHALL send the message to the AI_Service_Connector
-3. WHEN a chat message is sent, THE AuraSphere_Panel SHALL display the user message in the chat history
-4. WHEN the AI responds, THE AuraSphere_Panel SHALL display the AI response in the chat history
-5. THE AuraSphere_Panel SHALL maintain chat history for the current session
+1. WHEN the AIAgent_Panel is open, THE AIAgent_Panel SHALL display a chat input field at the bottom
+2. WHEN a user types a message and presses Enter, THE AIAgent_Panel SHALL send the message to the AI_Service_Connector
+3. WHEN a chat message is sent, THE AIAgent_Panel SHALL display the user message in the chat history
+4. WHEN the AI responds, THE AIAgent_Panel SHALL display the AI response in the chat history
+5. THE AIAgent_Panel SHALL maintain chat history for the current session
 
 ### Requirement 24: Suggestion Card Interaction
 
@@ -306,11 +306,11 @@ Hệ thống cung cấp ba màn hình chính: Editor Canvas với AI Assistant P
 
 #### Acceptance Criteria
 
-1. WHEN a user hovers over a suggestion card, THE AuraSphere_Panel SHALL apply a subtle glow effect to the card
-2. WHEN a user clicks a suggestion card, THE AuraSphere_Panel SHALL open the Negotiation_Panel with that suggestion
-3. WHEN a user dismisses a suggestion card, THE AuraSphere_Panel SHALL remove the card with a fade-out animation
-4. WHERE multiple suggestions exist, THE AuraSphere_Panel SHALL allow keyboard navigation (arrow keys) between cards
-5. WHEN a suggestion card is focused via keyboard, THE AuraSphere_Panel SHALL apply the same visual feedback as hover
+1. WHEN a user hovers over a suggestion card, THE AIAgent_Panel SHALL apply a subtle glow effect to the card
+2. WHEN a user clicks a suggestion card, THE AIAgent_Panel SHALL open the Negotiation_Panel with that suggestion
+3. WHEN a user dismisses a suggestion card, THE AIAgent_Panel SHALL remove the card with a fade-out animation
+4. WHERE multiple suggestions exist, THE AIAgent_Panel SHALL allow keyboard navigation (arrow keys) between cards
+5. WHEN a suggestion card is focused via keyboard, THE AIAgent_Panel SHALL apply the same visual feedback as hover
 
 ### Requirement 25: Application Initialization
 

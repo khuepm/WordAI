@@ -13,7 +13,7 @@ import type { CompletionParams, CompletionResult, ModelCapabilities } from '../t
 /**
  * Abstract interface for Language Model providers.
  *
- * All LLM interactions in the AuraSphere Agent Framework go through this
+ * All LLM interactions in the AI Agent Framework go through this
  * pluggable interface, enabling backend swaps without modifying agent logic.
  */
 export interface LLMProvider {

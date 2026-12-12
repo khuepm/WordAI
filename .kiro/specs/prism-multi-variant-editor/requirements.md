@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Prism Multi-Variant Editor là tính năng cho phép người dùng WordAI Editor chỉnh sửa và so sánh đồng thời tối đa 3 biến thể (variant) nội dung cạnh nhau. Prism bọc ngoài `EditorCanvas` hiện tại, cung cấp layout đa cột, chế độ xem Preview/Code, pipeline chuyển đổi Block JSON ↔ Markdown, và tích hợp AuraSphere để nhận variant do AI sinh ra. Dữ liệu variant được lưu trữ trong `.aura` bundle với chiến lược overwrite.
+Prism Multi-Variant Editor là tính năng cho phép người dùng WordAI Editor chỉnh sửa và so sánh đồng thời tối đa 3 biến thể (variant) nội dung cạnh nhau. Prism bọc ngoài `EditorCanvas` hiện tại, cung cấp layout đa cột, chế độ xem Preview/Code, pipeline chuyển đổi Block JSON ↔ Markdown, và tích hợp AI Agent để nhận variant do AI sinh ra. Dữ liệu variant được lưu trữ trong `.aura` bundle với chiến lược overwrite.
 
 ---
 
@@ -16,7 +16,7 @@ Prism Multi-Variant Editor là tính năng cho phép người dùng WordAI Edito
 - **PrismVariant**: Đối tượng đại diện cho một biến thể nội dung, chứa blockContent, label, source, và trạng thái pin/dirty.
 - **PrismState**: Trạng thái runtime gồm 3 slots, modes, codeSubTabs, focusedSlot, và syncScroll.
 - **AuraBundle**: File JSON lưu trữ các variant của một Intent, theo schema v1.
-- **AuraSphere**: Module AI sinh variant nội dung, trả về AuraSphereSuggestion chứa 1-3 variant.
+- **AI Agent**: Module AI sinh variant nội dung, trả về AIAgentSuggestion chứa 1-3 variant.
 - **Block_JSON**: Định dạng JSON nội bộ của react-block-text dùng để render Preview.
 - **Markdown**: Định dạng văn bản thuần dùng trong Code view và làm canonical format trong .aura bundle.
 - **Intent**: Đơn vị nội dung chính trong WordAI, là nguồn dữ liệu gốc cho variant.
@@ -64,7 +64,7 @@ Prism Multi-Variant Editor là tính năng cho phép người dùng WordAI Edito
 
 #### Acceptance Criteria
 
-1. WHEN người dùng chuyển sang Code view, THE PrismCodeView SHALL hiển thị các sub-tabs tương ứng với nguồn của Intent: chỉ "Markdown" nếu nguồn là .md, chỉ "HTML" nếu nguồn là .html, chỉ "OOXML" nếu nguồn là .docx, và "Markdown" cùng ".aura" nếu nguồn là AuraSphere synthesis.
+1. WHEN người dùng chuyển sang Code view, THE PrismCodeView SHALL hiển thị các sub-tabs tương ứng với nguồn của Intent: chỉ "Markdown" nếu nguồn là .md, chỉ "HTML" nếu nguồn là .html, chỉ "OOXML" nếu nguồn là .docx, và "Markdown" cùng ".aura" nếu nguồn là AI Agent synthesis.
 2. WHILE sub-tab OOXML hoặc sub-tab .aura đang active, THE PrismCodeView SHALL hiển thị nội dung ở chế độ readonly và không cho phép chỉnh sửa.
 3. WHEN người dùng chỉnh sửa nội dung trong sub-tab có quyền edit (Markdown hoặc HTML), THE PrismCodeView SHALL emit onChange event với nội dung mới sau khoảng debounce 500ms kể từ lần gõ cuối cùng.
 4. THE PrismCodeView SHALL sử dụng CodeMirror 6 với language mode phù hợp cho từng sub-tab: markdown cho Markdown, xml cho OOXML, html cho HTML, json cho .aura.
@@ -134,7 +134,7 @@ Prism Multi-Variant Editor là tính năng cho phép người dùng WordAI Edito
 2. WHEN người dùng promote một variant, THE usePrismState SHALL cập nhật bundle.markdown bằng Markdown của variant được promote.
 3. WHEN người dùng promote một variant, THE usePrismState SHALL archive tất cả variant khác không có pinned=true (đặt archivedAt = thời điểm hiện tại theo ISO 8601).
 4. WHEN người dùng promote một variant, THE PrismState SHALL đặt slot 0 chứa nội dung promoted và đặt các slot chứa variant đã bị archive thành null; các slot chứa variant có pinned=true SHALL được giữ nguyên.
-5. WHEN người dùng pin một variant, THE usePrismState SHALL đặt pinned=true cho variant đó, ngăn variant bị archive khi promote và ngăn bị ghi đè khi AuraSphere phân phối variant mới.
+5. WHEN người dùng pin một variant, THE usePrismState SHALL đặt pinned=true cho variant đó, ngăn variant bị archive khi promote và ngăn bị ghi đè khi AI Agent phân phối variant mới.
 6. WHEN người dùng discard một variant ở slot có index khác 0, THE usePrismState SHALL đặt slot đó thành null và layout co lại tương ứng với số slot active còn lại.
 7. IF người dùng thực hiện discard trên variant ở slot 0, THEN THE usePrismState SHALL từ chối thao tác và giữ nguyên state (slot 0 không bao giờ null).
 8. WHEN người dùng unpin một variant đã có pinned=true, THE usePrismState SHALL đặt pinned=false cho variant đó, cho phép variant bị archive hoặc ghi đè trong các thao tác tiếp theo.
@@ -142,20 +142,20 @@ Prism Multi-Variant Editor là tính năng cho phép người dùng WordAI Edito
 
 ---
 
-### Requirement 8: Tích hợp AuraSphere
+### Requirement 8: Tích hợp AI Agent
 
 **User Story:** As a người dùng, I want nhận các biến thể do AI sinh ra và so sánh với bản gốc, so that tôi có thể chọn phiên bản nội dung tối ưu.
 
 #### Acceptance Criteria
 
-1. WHEN AuraSphere trả về AuraSphereSuggestion, THE PrismCanvas SHALL nhận và phân phối variant vào các slot trống theo thứ tự index tăng dần (slot có index thấp nhất được điền trước).
-2. WHEN phân phối variant từ AuraSphere, THE usePrismState SHALL bỏ qua slot có pinned=true.
-3. WHEN phân phối variant từ AuraSphere, THE usePrismState SHALL bỏ qua slot 0 nếu slot 0 đã có content.
-4. WHEN phân phối variant từ AuraSphere, THE usePrismState SHALL bỏ qua slot có dirty=true (chưa save).
-5. THE AuraSphereSuggestion SHALL chứa từ 1 đến 3 variant, mỗi variant có label (1–50 ký tự, không rỗng), markdown (không rỗng, tối đa 100.000 ký tự), và promptRef.
-6. WHEN tất cả slot đều đầy hoặc được bảo vệ, THE usePrismState SHALL bỏ qua các variant thừa từ AuraSphere và không hiển thị thông báo lỗi.
-7. WHEN phân phối variant từ AuraSphere thành công vào ít nhất một slot, THE PrismCanvas SHALL cập nhật layout hiển thị số cột tương ứng với số slot đang active.
-8. WHEN AuraSphereSuggestion chứa variant có label rỗng hoặc markdown rỗng, THE usePrismState SHALL bỏ qua variant không hợp lệ đó và tiếp tục xử lý các variant còn lại.
+1. WHEN AI Agent trả về AIAgentSuggestion, THE PrismCanvas SHALL nhận và phân phối variant vào các slot trống theo thứ tự index tăng dần (slot có index thấp nhất được điền trước).
+2. WHEN phân phối variant từ AI Agent, THE usePrismState SHALL bỏ qua slot có pinned=true.
+3. WHEN phân phối variant từ AI Agent, THE usePrismState SHALL bỏ qua slot 0 nếu slot 0 đã có content.
+4. WHEN phân phối variant từ AI Agent, THE usePrismState SHALL bỏ qua slot có dirty=true (chưa save).
+5. THE AIAgentSuggestion SHALL chứa từ 1 đến 3 variant, mỗi variant có label (1–50 ký tự, không rỗng), markdown (không rỗng, tối đa 100.000 ký tự), và promptRef.
+6. WHEN tất cả slot đều đầy hoặc được bảo vệ, THE usePrismState SHALL bỏ qua các variant thừa từ AI Agent và không hiển thị thông báo lỗi.
+7. WHEN phân phối variant từ AI Agent thành công vào ít nhất một slot, THE PrismCanvas SHALL cập nhật layout hiển thị số cột tương ứng với số slot đang active.
+8. WHEN AIAgentSuggestion chứa variant có label rỗng hoặc markdown rỗng, THE usePrismState SHALL bỏ qua variant không hợp lệ đó và tiếp tục xử lý các variant còn lại.
 
 ---
 
@@ -186,8 +186,8 @@ Prism Multi-Variant Editor là tính năng cho phép người dùng WordAI Edito
 5. WHEN auraBundleService save bundle thất bại, THE usePrismState SHALL hiển thị toast notification trong 5 giây với nội dung chỉ rõ lỗi lưu variant và gợi ý kiểm tra dung lượng ổ đĩa.
 6. WHEN auraBundleService save bundle thất bại, THE usePrismState SHALL giữ variant trong memory (session state) và retry ở lần debounce tiếp theo, tối đa 3 lần retry liên tiếp cho cùng một thao tác save.
 7. IF auraBundleService save bundle thất bại sau 3 lần retry liên tiếp, THEN THE usePrismState SHALL ngừng retry tự động và hiển thị toast notification yêu cầu người dùng thử lưu lại thủ công.
-8. WHEN AuraSphere trả về suggestion với markdown không parse được cho một variant, THE usePrismState SHALL bỏ qua variant đó và xử lý các variant còn lại.
-9. IF tất cả variant trong AuraSphereSuggestion đều parse thất bại, THEN THE PrismCanvas SHALL hiển thị toast notification trong 5 giây với nội dung chỉ rõ rằng không thể áp dụng suggestion từ AuraSphere do lỗi parse.
+8. WHEN AI Agent trả về suggestion với markdown không parse được cho một variant, THE usePrismState SHALL bỏ qua variant đó và xử lý các variant còn lại.
+9. IF tất cả variant trong AIAgentSuggestion đều parse thất bại, THEN THE PrismCanvas SHALL hiển thị toast notification trong 5 giây với nội dung chỉ rõ rằng không thể áp dụng suggestion từ AI Agent do lỗi parse.
 
 ---
 

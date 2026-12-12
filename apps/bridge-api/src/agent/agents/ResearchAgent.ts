@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Research Agent
+ * AI Agent Framework — Research Agent
  *
  * Specialized agent for gathering, synthesizing, and fact-checking information.
  * Configured with access to document_retrieval and web_search tools.
@@ -7,7 +7,7 @@
  * Requirements: 2.2
  */
 
-import { BaseAgent, AgentExecutionContext } from './BaseAgent';
+import { BaseAgent } from './BaseAgent';
 import type { LLMProvider } from '../providers/LLMProvider';
 import { ToolRegistry } from '../tools/ToolRegistry';
 import type { AgentConfig, AgentTask, CompletionResult } from '../types';

@@ -1,5 +1,5 @@
 /**
- * Unit tests for AuraSphere WebSearchTool
+ * Unit tests for AI Agent WebSearchTool
  *
  * Tests cover:
  * - toolId is 'web_search'

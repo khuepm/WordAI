@@ -1,5 +1,5 @@
 /**
- * Unit tests for AuraSphere ToolRegistry
+ * Unit tests for AI Agent ToolRegistry
  *
  * Tests cover:
  * - register() adds tools to the registry

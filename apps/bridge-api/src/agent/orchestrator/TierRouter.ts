@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Tier Router
+ * AI Agent Framework — Tier Router
  *
  * Classifies incoming AgentTasks into Turbo or Pro tier based on complexity
  * indicators and user preferences. Integrates with CircuitBreaker for

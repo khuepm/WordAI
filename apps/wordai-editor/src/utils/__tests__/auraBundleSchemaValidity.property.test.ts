@@ -39,7 +39,7 @@ const variantEntryArb = fc.record({
   id: fc.uuid(),
   label: labelArb,
   markdown: markdownArb,
-  createdBy: fc.constantFrom('user' as const, 'aurasphere' as const),
+  createdBy: fc.constantFrom('user' as const, 'ai-agent' as const),
   createdAt: iso8601Arb,
 });
 

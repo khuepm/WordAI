@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Research Then Write Workflow Template
+ * AI Agent Framework — Research Then Write Workflow Template
  *
  * A sequential two-step workflow: Research → Writer.
  * The research agent gathers information, then the writer agent

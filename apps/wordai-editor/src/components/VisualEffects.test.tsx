@@ -10,7 +10,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
-import { AuraSpherePanel } from './AuraSpherePanel';
+import { AIAgentPanel } from './AIAgentPanel';
 import { NegotiationPanel } from './NegotiationPanel';
 import { RenderDrawer } from './RenderDrawer';
 import { EditorCanvas } from './EditorCanvas';
@@ -33,7 +33,7 @@ vi.mock('../services/authStore', () => ({
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-const defaultAuraSphereProps = {
+const defaultAIAgentProps = {
   isOpen: true,
   onClose: vi.fn(),
   selection: null,
@@ -65,23 +65,23 @@ function makeDoc(overrides: Partial<Document> = {}): Document {
 // ─── 1. Glassmorphism effects ─────────────────────────────────────────────────
 
 describe('Glassmorphism effects', () => {
-  // Req 18.1, 18.2, 18.3 — AuraSpherePanel
-  describe('AuraSpherePanel (Req 18.1, 18.2, 18.3)', () => {
+  // Req 18.1, 18.2, 18.3 — AIAgentPanel
+  describe('AIAgentPanel (Req 18.1, 18.2, 18.3)', () => {
     it('applies backdropFilter with blur to the panel element', () => {
-      render(<AuraSpherePanel {...defaultAuraSphereProps} isOpen={true} />);
-      const panel = screen.getByTestId('aura-sphere-panel');
+      render(<AIAgentPanel {...defaultAIAgentProps} isOpen={true} />);
+      const panel = screen.getByTestId('ai-agent-panel');
       expect(panel.style.backdropFilter).toContain('blur');
     });
 
     it('applies a semi-transparent rgba background to the panel element', () => {
-      render(<AuraSpherePanel {...defaultAuraSphereProps} isOpen={true} />);
-      const panel = screen.getByTestId('aura-sphere-panel');
+      render(<AIAgentPanel {...defaultAIAgentProps} isOpen={true} />);
+      const panel = screen.getByTestId('ai-agent-panel');
       expect(panel.style.background).toContain('rgba');
     });
 
     it('applies a borderLeft style referencing the glass border', () => {
-      render(<AuraSpherePanel {...defaultAuraSphereProps} isOpen={true} />);
-      const panel = screen.getByTestId('aura-sphere-panel');
+      render(<AIAgentPanel {...defaultAIAgentProps} isOpen={true} />);
+      const panel = screen.getByTestId('ai-agent-panel');
       // borderLeft is set as "1px solid var(--glass-border)"
       expect(panel.style.borderLeft).toBeTruthy();
     });
@@ -151,18 +151,18 @@ describe('Glassmorphism effects', () => {
 // ─── 2. Animation classes / styles ───────────────────────────────────────────
 
 describe('Animation styles', () => {
-  // Req 20.1, 20.2 — AuraSpherePanel slide animation
-  describe('AuraSpherePanel slide animation (Req 20.1, 20.2)', () => {
+  // Req 20.1, 20.2 — AIAgentPanel slide animation
+  describe('AIAgentPanel slide animation (Req 20.1, 20.2)', () => {
     it('has transform translateX(100%) and opacity 0 when closed', () => {
-      render(<AuraSpherePanel {...defaultAuraSphereProps} isOpen={false} />);
-      const panel = screen.getByTestId('aura-sphere-panel');
+      render(<AIAgentPanel {...defaultAIAgentProps} isOpen={false} />);
+      const panel = screen.getByTestId('ai-agent-panel');
       expect(panel.style.transform).toBe('translateX(100%)');
       expect(panel.style.opacity).toBe('0');
     });
 
     it('has transform translateX(0) and opacity 1 when open', () => {
-      render(<AuraSpherePanel {...defaultAuraSphereProps} isOpen={true} />);
-      const panel = screen.getByTestId('aura-sphere-panel');
+      render(<AIAgentPanel {...defaultAIAgentProps} isOpen={true} />);
+      const panel = screen.getByTestId('ai-agent-panel');
       expect(panel.style.transform).toBe('translateX(0)');
       expect(panel.style.opacity).toBe('1');
     });
@@ -181,7 +181,7 @@ describe('Animation styles', () => {
     });
 
     it('each suggestion card has animation style containing card-fade-in', async () => {
-      render(<AuraSpherePanel {...defaultAuraSphereProps} isOpen={true} />);
+      render(<AIAgentPanel {...defaultAIAgentProps} isOpen={true} />);
       await waitFor(() => expect(screen.getAllByTestId('suggestion-card')).toHaveLength(3));
       const cards = screen.getAllByTestId('suggestion-card');
       for (const card of cards) {
@@ -190,14 +190,14 @@ describe('Animation styles', () => {
     });
 
     it('second card (index 1) has animationDelay of 80ms', async () => {
-      render(<AuraSpherePanel {...defaultAuraSphereProps} isOpen={true} />);
+      render(<AIAgentPanel {...defaultAIAgentProps} isOpen={true} />);
       await waitFor(() => expect(screen.getAllByTestId('suggestion-card')).toHaveLength(3));
       const cards = screen.getAllByTestId('suggestion-card');
       expect(cards[1].style.animationDelay).toBe('80ms');
     });
 
     it('third card (index 2) has animationDelay of 160ms', async () => {
-      render(<AuraSpherePanel {...defaultAuraSphereProps} isOpen={true} />);
+      render(<AIAgentPanel {...defaultAIAgentProps} isOpen={true} />);
       await waitFor(() => expect(screen.getAllByTestId('suggestion-card')).toHaveLength(3));
       const cards = screen.getAllByTestId('suggestion-card');
       expect(cards[2].style.animationDelay).toBe('160ms');
@@ -292,11 +292,11 @@ describe('Typography styles', () => {
     });
   });
 
-  // Req 19.2 — AuraSpherePanel uses UI font
-  describe('AuraSpherePanel font (Req 19.2)', () => {
+  // Req 19.2 — AIAgentPanel uses UI font
+  describe('AIAgentPanel font (Req 19.2)', () => {
     it('panel element has fontFamily referencing the UI font (Manrope or CSS var)', () => {
-      render(<AuraSpherePanel {...defaultAuraSphereProps} isOpen={true} />);
-      const panel = screen.getByTestId('aura-sphere-panel');
+      render(<AIAgentPanel {...defaultAIAgentProps} isOpen={true} />);
+      const panel = screen.getByTestId('ai-agent-panel');
       const fontFamily = panel.style.fontFamily;
       expect(
         fontFamily.includes('var(--font-family-ui)') || fontFamily.includes('Manrope')

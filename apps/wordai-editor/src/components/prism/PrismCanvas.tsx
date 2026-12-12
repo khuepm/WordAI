@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import type { Document, TextSelection } from '../../types/document';
 import type { IPCError } from '../../types/ipc';
-import type { AuraSphereSuggestion, PrismSlotIndex } from './types';
+import type { AIAgentSuggestion, PrismSlotIndex } from './types';
 import { usePrismState } from './usePrismState';
 import { useSyncScroll } from './useSyncScroll';
 import { useKeyboardShortcuts } from './useKeyboardShortcuts';
@@ -29,7 +29,7 @@ export interface PrismCanvasProps {
   onOpenVersionHistory?: () => void;
   fontSize?: number;
   onFontSizeChange?: (size: number) => void;
-  auraSuggestion?: AuraSphereSuggestion | null;
+  auraSuggestion?: AIAgentSuggestion | null;
 }
 
 /**
@@ -67,7 +67,7 @@ export function PrismCanvas({
     setFocus,
     toggleSyncScroll,
     pinVariant,
-    addAuraSphereVariants,
+    addAIAgentVariants,
   } = usePrismState(document.id, document.content);
 
   // Sync scroll hook (Req 9.1, 9.2, 9.4, 9.5)
@@ -80,12 +80,12 @@ export function PrismCanvas({
   // Keyboard shortcuts (Req 11.1): Cmd+1/2/3 to switch focus, Cmd+Enter to add variant
   useKeyboardShortcuts({ state, setFocus, addVariant });
 
-  // Toast state for AuraSphere parse failure notification (Req 10.9)
+  // Toast state for AI Agent parse failure notification (Req 10.9)
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Track the previous auraSuggestion to detect new suggestions
-  const prevSuggestionRef = useRef<AuraSphereSuggestion | null | undefined>(undefined);
+  const prevSuggestionRef = useRef<AIAgentSuggestion | null | undefined>(undefined);
 
   // Show toast with auto-dismiss after 5 seconds
   const showToast = useCallback((message: string) => {
@@ -108,15 +108,15 @@ export function PrismCanvas({
     };
   }, []);
 
-  // Khi nhận suggestion từ AuraSphere, phân phối vào slots trống (Req 8.1)
-  // After calling addAuraSphereVariants, check if variants were placed.
+  // Khi nhận suggestion từ AI Agent, phân phối vào slots trống (Req 8.1)
+  // After calling addAIAgentVariants, check if variants were placed.
   // If all variants parse failed (none placed), show toast (Req 10.9)
   useEffect(() => {
     if (auraSuggestion && auraSuggestion !== prevSuggestionRef.current) {
-      addAuraSphereVariants(auraSuggestion);
+      addAIAgentVariants(auraSuggestion);
 
       // Check if any variants could be parsed by examining the suggestion
-      // The addAuraSphereVariants function internally validates and skips invalid variants.
+      // The addAIAgentVariants function internally validates and skips invalid variants.
       // If the suggestion had variants but none were valid (all parse failed),
       // we need to show a toast.
       const hasValidVariants = auraSuggestion.variants.some((sv) => {
@@ -134,12 +134,12 @@ export function PrismCanvas({
       if (!hasValidVariants && auraSuggestion.variants.length > 0) {
         // All variants parse failed — show toast (Req 10.9)
         showToast(
-          'Không thể áp dụng suggestion từ AuraSphere do lỗi parse.'
+          'Không thể áp dụng suggestion từ AI Agent do lỗi parse.'
         );
       }
     }
     prevSuggestionRef.current = auraSuggestion;
-  }, [auraSuggestion, addAuraSphereVariants, showToast]);
+  }, [auraSuggestion, addAIAgentVariants, showToast]);
 
   // Số cột active dựa trên slots không null (Req 1.1)
   const activeSlotCount = state.slots.filter(Boolean).length;
@@ -215,7 +215,7 @@ export function PrismCanvas({
         )}
       </div>
 
-      {/* Toast notification for AuraSphere parse failure (Req 10.9) */}
+      {/* Toast notification for AI Agent parse failure (Req 10.9) */}
       {toastMessage && (
         <div
           className="prism-canvas__toast"

@@ -5,7 +5,7 @@ import type {
   PrismSlotIndex,
   PrismViewMode,
   PrismCodeSubTab,
-  AuraSphereSuggestion,
+  AIAgentSuggestion,
   AuraBundle,
   AuraVariantEntry,
 } from './types';
@@ -25,7 +25,7 @@ export interface UsePrismStateReturn {
   setFocus: (slotIndex: PrismSlotIndex) => void;
   toggleSyncScroll: () => void;
   pinVariant: (slotIndex: PrismSlotIndex) => void;
-  addAuraSphereVariants: (suggestion: AuraSphereSuggestion) => void;
+  addAIAgentVariants: (suggestion: AIAgentSuggestion) => void;
   saveError: string | null;
   retrySave: () => void;
 }
@@ -60,7 +60,7 @@ function buildBundleFromState(intentId: string, state: PrismState): AuraBundle {
       id: variant.id,
       label: variant.label,
       markdown: blockToMarkdown(variant.blockContent),
-      createdBy: variant.promptRef ? 'aurasphere' as const : 'user' as const,
+      createdBy: variant.promptRef ? 'ai-agent' as const : 'user' as const,
       promptRef: variant.promptRef,
       createdAt: now,
     }));
@@ -378,7 +378,7 @@ export function usePrismState(
               id: variant.id,
               label: variant.label,
               markdown: promotedMarkdown,
-              createdBy: variant.promptRef ? 'aurasphere' as const : 'user' as const,
+              createdBy: variant.promptRef ? 'ai-agent' as const : 'user' as const,
               promptRef: variant.promptRef,
               createdAt: now,
             },
@@ -392,7 +392,7 @@ export function usePrismState(
             id: slot.id,
             label: slot.label,
             markdown: blockToMarkdown(slot.blockContent),
-            createdBy: slot.promptRef ? 'aurasphere' as const : 'user' as const,
+            createdBy: slot.promptRef ? 'ai-agent' as const : 'user' as const,
             promptRef: slot.promptRef,
             createdAt: now,
             ...(slot.pinned ? {} : { archivedAt: now }),
@@ -441,8 +441,8 @@ export function usePrismState(
     scheduleSave();
   }, [scheduleSave]);
 
-  const addAuraSphereVariants = useCallback(
-    (suggestion: AuraSphereSuggestion) => {
+  const addAIAgentVariants = useCallback(
+    (suggestion: AIAgentSuggestion) => {
       // Validate and filter suggestion variants: label must be non-empty, markdown must parse
       const validVariants: { label: string; markdown: string; promptRef: string; blockContent: string }[] = [];
       for (const sv of suggestion.variants) {
@@ -520,7 +520,7 @@ export function usePrismState(
     setFocus,
     toggleSyncScroll,
     pinVariant,
-    addAuraSphereVariants,
+    addAIAgentVariants,
     saveError,
     retrySave,
   };

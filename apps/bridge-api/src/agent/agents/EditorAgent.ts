@@ -1,5 +1,5 @@
 /**
- * AuraSphere Agent Framework — Editor Agent
+ * AI Agent Framework — Editor Agent
  *
  * Specialized agent for reviewing and improving content quality.
  * Focuses on clarity, grammar, tone, and factual consistency.

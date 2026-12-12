@@ -9,7 +9,8 @@ import './i18n';
 import { invoke } from '@tauri-apps/api/core';
 import { PrismCanvas } from './components/prism/PrismCanvas';
 import { EditorStatusBar } from './components/EditorStatusBar';
-import { AuraSpherePanel } from './components/AuraSpherePanel';
+import { AIAgentPanel } from './components/AIAgentPanel';
+import { AI_SETTINGS_CHANGED_EVENT } from './components/ClaudeApiSettings';
 import { NegotiationPanel } from './components/NegotiationPanel';
 import { RenderDrawer } from './components/RenderDrawer';
 import { VersionHistory } from './components/VersionHistory';
@@ -423,7 +424,7 @@ function App() {
   const checkAIHealth = useCallback(async () => {
     setAiServiceStatus(null);
     try {
-      const available = await invoke<boolean>('check_ai_health', { apiKey: '', endpoint: null });
+      const available = await invoke<boolean>('check_ai_health');
       setAiServiceStatus(available);
     } catch {
       setAiServiceStatus(false);
@@ -432,6 +433,9 @@ function App() {
 
   useEffect(() => {
     checkAIHealth();
+    // Re-check when the Claude API settings change (Preferences → AI Engine).
+    window.addEventListener(AI_SETTINGS_CHANGED_EVENT, checkAIHealth);
+    return () => window.removeEventListener(AI_SETTINGS_CHANGED_EVENT, checkAIHealth);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -982,7 +986,7 @@ function App() {
         gap: '1.5rem',
         zIndex: 40,
       }}>
-        <Tooltip text={t('sidebar.auraSphereAI')}>
+        <Tooltip text={t('sidebar.aiAgent')}>
           <button
             onClick={() => {
               // Req 13.8 — only open AI panel when access is "active"
@@ -1000,7 +1004,7 @@ function App() {
                   ? t('sidebar.aiQuotaExceeded')
                   : aiAccessState === 'suspended'
                     ? t('sidebar.aiUnavailable')
-                    : t('sidebar.auraSphereAI')
+                    : t('sidebar.aiAgent')
             }
             style={{
               padding: '0.75rem',
@@ -1104,7 +1108,7 @@ function App() {
               onFontSizeChange={handleFontSizeChange}
               auraSuggestion={null}
             />
-            <AuraSpherePanel
+            <AIAgentPanel
               isOpen={isAIPanelOpen}
               onClose={closeAIPanel}
               selection={aiSelection}

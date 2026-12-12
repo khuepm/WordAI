@@ -75,7 +75,7 @@ interface PrismVariant {
   label: string;               // "Trang trọng" / "Thân mật" / ...
   blockContent: string;        // JSON cho react-block-text
   source: PrismSourceFormat;   // nguồn gốc (xem 3.2)
-  promptRef?: string;          // nếu do AuraSphere sinh
+  promptRef?: string;          // nếu do AI Agent sinh
   pinned: boolean;
   dirty: boolean;
 }
@@ -125,8 +125,8 @@ interface AuraVariantEntry {
   id: string;
   label: string;
   markdown: string;
-  createdBy: 'user' | 'aurasphere';
-  promptRef?: string;          // ID dẫn tới prompt + ngữ cảnh AuraSphere đã dùng
+  createdBy: 'user' | 'ai-agent';
+  promptRef?: string;          // ID dẫn tới prompt + ngữ cảnh AI Agent đã dùng
   createdAt: string;
 }
 ```
@@ -154,18 +154,18 @@ interface AuraVariantEntry {
 
 > Lưu ý: `react-block-text` block model không hỗ trợ mọi cú pháp Markdown (vd: bảng phức tạp). Trong giai đoạn 1 chấp nhận **lossy round-trip**: phần không hỗ trợ sẽ render thành code block thuần. Document rõ trong release notes.
 
-## 5. AuraSphere integration
+## 5. AI Agent integration
 
-Hiện `AuraSpherePanel.tsx` chỉ trả về 1 đoạn text duy nhất. Cần mở rộng:
+Hiện `AIAgentPanel.tsx` chỉ trả về 1 đoạn text duy nhất. Cần mở rộng:
 
 ```ts
-interface AuraSphereSuggestion {
+interface AIAgentSuggestion {
   variants: { label: string; markdown: string; promptRef: string }[];
 }
 ```
 
 - Số phần tử trong `variants`: 1 ≤ n ≤ 3.
-- `PrismCanvas` nhận `AuraSphereSuggestion`, đẩy vào các slot trống (giữ slot 1 = bản user). Slot bị `pinned=true` không bị ghi đè.
+- `PrismCanvas` nhận `AIAgentSuggestion`, đẩy vào các slot trống (giữ slot 1 = bản user). Slot bị `pinned=true` không bị ghi đè.
 
 ## 6. Performance
 
@@ -208,7 +208,7 @@ interface AuraSphereSuggestion {
 2. **M2 — Multi slot** (2 ngày): mở rộng layout 1/2/3 cột, action add/discard, slot trống.
 3. **M3 — Code view + Markdown round-trip** (3 ngày): `blockToMarkdown`, `markdownToBlock`, view toggle, debounce parse, banner lỗi.
 4. **M4 — `.aura` bundle** (2 ngày): schema, service load/save, sub-tab `.aura`.
-5. **M5 — AuraSphere wiring** (2 ngày): panel sinh ra ≥ 2 Variant, lấp slot, Pin / Promote.
+5. **M5 — AI Agent wiring** (2 ngày): panel sinh ra ≥ 2 Variant, lấp slot, Pin / Promote.
 6. **M6 — Polish** (2 ngày): keyboard, sync scroll, accessibility, perf review.
 
 ## 10. Quyết định (đã resolved)
@@ -227,7 +227,7 @@ interface AuraVariantEntry {
   id: string;
   label: string;
   markdown: string;
-  createdBy: 'user' | 'aurasphere';
+  createdBy: 'user' | 'ai-agent';
   promptRef?: string;
   createdAt: string;
   archivedAt?: string;  // ISO 8601, null/undefined = active
